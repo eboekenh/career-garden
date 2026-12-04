@@ -12,7 +12,7 @@ Collect opportunities, set priorities, keep mentoring insights and plan your nex
 ![Languages](https://img.shields.io/badge/UI-EN%20%7C%20DE-7d4568)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-**▶ Live demo:** [karrieregarten.netlify.app](https://karrieregarten.netlify.app) · [GitHub Pages](https://eboekenh.github.io/career-garden/)
+**▶ Live demo:** [eboekenh.github.io/career-garden](https://eboekenh.github.io/career-garden/) · [Netlify mirror](https://karrieregarten.netlify.app)
 
 ![Career Garden overview](docs/screenshots/overview-en.png)
 
@@ -51,16 +51,25 @@ Career Garden brings these pieces together. It treats job search as a process of
 
 ## Your data
 
-### 1. In the demo: your browser
-Everything you enter is saved in your own browser (`localStorage`). There is no account and no server.
+### 1. Use it for yourself: no login needed
+You can use Career Garden for your own job search right away. Open the live demo, delete the
+example entries and add your own.
 
-- Use **Export JSON backup** (on the "About the demo" page) to save your data as a file.
-- Use **Import JSON backup** to load it again, for example on another device or browser.
+- Everything you enter is saved only in your own browser (`localStorage`). There is no account
+  and no server.
+- Nobody else can see your entries, including me. They are never written to this repository:
+  the repository only contains the code and the synthetic demo data.
+- Next time you open the app in the same browser on the same device, your data is still there.
+- Use **Export JSON backup** (on the "About the demo" page) to save your data as a file, and
+  **Import JSON backup** to load it on another device or browser.
+- Clearing your browser data or using a private window removes your entries, so export a backup
+  from time to time.
 - All companies, roles, people and notes in the demo are synthetic data.
 
-### 2. For personal use: connect your own storage
-If you want to keep your progress in an account and use it on several devices, connect the app
-to storage of your own. This is how I use Career Garden myself.
+### 2. Optional: an account that syncs across devices
+A login is only needed if you want your data in an online account and on several devices without
+moving a backup file. For that, connect the app to storage of your own and add a sign-in.
+This is how I use Career Garden myself.
 
 - **AI assistants such as [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai):**
   upload `index.html` or share the link to this repository and ask:
@@ -81,9 +90,8 @@ notes, applications and mentoring insights, and that makes me responsible for th
 data under the GDPR. For a free, non-commercial demo, it is safer to keep each visitor's data on
 their own device. Anyone can try the app right away, without signing up.
 
-### Need help?
-If you or your organization would like to adapt Career Garden, for example with accounts,
-a team workspace or your own database, feel free to contact me on
+### Feedback
+Career Garden is a non-commercial demo. Feedback and questions are welcome on
 [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
 
 ## Make it your own
