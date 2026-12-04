@@ -6,6 +6,20 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f7f2ec">
   <meta name="description" content="Career Garden is a bilingual career-orientation and job-search workspace for opportunities, priorities, mentoring insights, events and next actions.">
+  <link rel="canonical" href="https://karrieregarten.netlify.app/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Career Garden · Karrieregarten">
+  <meta property="og:description" content="A calm, bilingual workspace for career orientation and job search.">
+  <meta property="og:url" content="https://karrieregarten.netlify.app/">
+  <meta property="og:image" content="https://karrieregarten.netlify.app/docs/social-preview.png">
+  <meta property="og:image:alt" content="Career Garden overview with opportunities, priorities and career-planning tools">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="de_DE">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Career Garden · Karrieregarten">
+  <meta name="twitter:description" content="A calm, bilingual workspace for career orientation and job search.">
+  <meta name="twitter:image" content="https://karrieregarten.netlify.app/docs/social-preview.png">
   <title>Career Garden · Karrieregarten</title>
   <style>
     :root {
@@ -140,6 +154,8 @@
     .step{counter-increment:step;display:flex;gap:11px;align-items:start}
     .step:before{content:counter(step);width:29px;height:29px;border-radius:9px;background:#e9ddec;color:#70486e;display:grid;place-items:center;font-weight:800;flex:none}
     .notice{border-left:3px solid #aa7898;background:#fbf3fa;border-radius:11px;padding:13px 15px;font-size:13px;color:#675568}
+    .contact-link{display:block;color:inherit;text-decoration:none}
+    .contact-link:hover{text-decoration:underline}
     footer{text-align:center;color:#817681;font-size:12px;margin-top:30px}
     .toast{position:fixed;right:20px;bottom:20px;z-index:50;background:#40334a;color:#fff;padding:11px 16px;border-radius:13px;box-shadow:0 10px 30px #3334;font-size:13px}
     .hidden{display:none!important}
@@ -238,7 +254,7 @@
     events:[
       {id:'event-1',date:'2026-12-10',status:'registered',en:{name:'Responsible AI in Practice',where:'Berlin · Community Hub',description:'Talks and peer exchange on applied AI governance.'},de:{name:'Verantwortungsvolle KI in der Praxis',where:'Berlin · Community Hub',description:'Vorträge und Austausch zu angewandter KI-Governance.'}},
       {id:'event-2',date:'2026-12-17',status:'interesting',en:{name:'Data for Impact Meetup',where:'Online',description:'How non-profits use analytics for operational decisions.'},de:{name:'Data for Impact Meetup',where:'Online',description:'Wie gemeinnützige Organisationen Analytik für operative Entscheidungen nutzen.'}},
-      {id:'event-3',date:'2027-01-08',status:'attended',en:{name:'Career Storytelling Workshop',where:'Berlin · Workshop Space',description:'Turning project experience into concise, credible stories.'},de:{name:'Workshop: Die eigene Karrieregeschichte',where:'Berlin · Workshop Space',description:'Projekterfahrung in kurze und glaubwürdige Geschichten übersetzen.'}}
+      {id:'event-3',date:'2027-01-08',status:'interesting',en:{name:'Career Storytelling Workshop',where:'Berlin · Workshop Space',description:'Turning project experience into concise, credible stories.'},de:{name:'Workshop: Die eigene Karrieregeschichte',where:'Berlin · Workshop Space',description:'Projekterfahrung in kurze und glaubwürdige Geschichten übersetzen.'}}
     ],
     quoteIndex:0
   };
@@ -341,7 +357,7 @@
     const items=[['🧩','roleThemes','roleThemesText'],['✨','strengths','strengthsText'],['🌿','conditions','conditionsText'],['🛡️','boundaries','boundariesText']];
     return `${section(t('compass'),t('compassSub'))}<div class="grid two">${items.map(([icon,title,text])=>{const editing=compassEditor===text;return `<div class="compass-item"><div class="icon">${icon}</div><div class="compass-body"><div class="compass-title"><strong>${h(t(title))}</strong><button class="icon-button" type="button" data-edit-compass="${h(text)}" aria-label="${h(t('editCompass'))}" title="${h(t('editCompass'))}">✏️</button></div>${editing?`<div class="compass-edit"><textarea id="compassInput" maxlength="1200">${h(compassText(text))}</textarea><div class="actions"><button class="btn primary small" type="button" data-save-compass="${h(text)}">${h(t('saveText'))}</button><button class="btn small" type="button" data-cancel-compass>${h(t('cancel'))}</button></div></div>`:`<p>${h(compassText(text))}</p>`}</div></div>`}).join('')}</div>`
   }
-  function about(){return `${section(t('about'),t('aboutSub'))}<div class="grid two"><article class="card"><p class="about-lead">${h(t('aboutLead'))}</p><p style="color:var(--muted)">${h(t('aboutBody'))}</p></article><article class="card"><h3>${h(t('how'))}</h3><div class="steps">${['step1','step2','step3','step4'].map(key=>`<div class="step">${h(t(key))}</div>`).join('')}</div></article><article class="card"><h3>${h(t('privacy'))}</h3><p style="color:var(--muted)">${h(t('privacyText'))}</p><div class="actions"><button class="btn" id="exportData">${h(t('export'))}</button><label class="btn mint" for="importData">${h(t('import'))}</label><input class="hidden" id="importData" type="file" accept="application/json,.json"><button class="btn soft" id="resetDemo">${h(t('resetDemo'))}</button></div></article><article class="card" style="background:linear-gradient(145deg,#fff3ea,#f3ecfa)"><h3>${h(t('adapt'))}</h3><p style="color:var(--muted)">${h(t('adaptText'))}</p><div class="notice">LinkedIn · Ecem Bökenheide</div></article></div>`}
+  function about(){return `${section(t('about'),t('aboutSub'))}<div class="grid two"><article class="card"><p class="about-lead">${h(t('aboutLead'))}</p><p style="color:var(--muted)">${h(t('aboutBody'))}</p></article><article class="card"><h3>${h(t('how'))}</h3><div class="steps">${['step1','step2','step3','step4'].map(key=>`<div class="step">${h(t(key))}</div>`).join('')}</div></article><article class="card"><h3>${h(t('privacy'))}</h3><p style="color:var(--muted)">${h(t('privacyText'))}</p><div class="actions"><button class="btn" id="exportData">${h(t('export'))}</button><button class="btn mint" id="importButton" type="button">${h(t('import'))}</button><input class="hidden" id="importData" type="file" accept="application/json,.json"><button class="btn soft" id="resetDemo">${h(t('resetDemo'))}</button></div></article><article class="card" style="background:linear-gradient(145deg,#fff3ea,#f3ecfa)"><h3>${h(t('adapt'))}</h3><p style="color:var(--muted)">${h(t('adaptText'))}</p><a class="notice contact-link" href="https://www.linkedin.com/in/ecemboekenheide/" target="_blank" rel="noopener noreferrer">LinkedIn · Ecem Bökenheide</a></article></div>`}
   function render(){renderChrome();document.getElementById('root').innerHTML=({overview,opportunities,priorities,mentoring,events:eventsPage,compass,about})[page]();wirePage()}
   function wirePage(){
     document.querySelectorAll('[data-page]').forEach(button=>button.onclick=()=>{page=button.dataset.page;render();scrollTo({top:0,behavior:'smooth'})});
@@ -364,7 +380,7 @@
     const saveNotes=document.getElementById('saveNotes');if(saveNotes)saveNotes.onclick=()=>{document.querySelectorAll('[data-note]').forEach(el=>state.notes[el.dataset.note]=el.value);save();notify(t('notesSaved'))};
     const reset=document.getElementById('resetDemo');if(reset)reset.onclick=()=>{askConfirm(t('resetConfirm'),()=>{state=clone(SEED);save();render();notify(t('resetDone'))})};
     const exportButton=document.getElementById('exportData');if(exportButton)exportButton.onclick=()=>showExport(JSON.stringify(state,null,2),`career-garden-backup-${new Date().toISOString().slice(0,10)}.json`);
-    const importInput=document.getElementById('importData');if(importInput)importInput.onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>1024*1024)throw new Error('too_large');const incoming=JSON.parse(await file.text());const valid=incoming&&Array.isArray(incoming.jobs)&&Array.isArray(incoming.priorities)&&Array.isArray(incoming.events)&&incoming.notes&&typeof incoming.notes==='object'&&incoming.jobs.every(job=>job&&typeof job.id==='string'&&typeof job.company==='string'&&job.en&&job.de)&&incoming.priorities.every(id=>typeof id==='string')&&incoming.events.every(item=>item&&typeof item.id==='string'&&item.en&&item.de);if(!valid)throw new Error('invalid');askConfirm(t('importConfirm'),()=>{state=clone(incoming);save();render();notify(t('importSuccess'))})}catch{notify(t('importInvalid'))}};
+    const importInput=document.getElementById('importData'),importButton=document.getElementById('importButton');if(importButton&&importInput)importButton.onclick=()=>importInput.click();if(importInput)importInput.onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>1024*1024)throw new Error('too_large');const incoming=JSON.parse(await file.text());const valid=incoming&&Array.isArray(incoming.jobs)&&Array.isArray(incoming.priorities)&&Array.isArray(incoming.events)&&incoming.notes&&typeof incoming.notes==='object'&&incoming.jobs.every(job=>job&&typeof job.id==='string'&&typeof job.company==='string'&&job.en&&job.de)&&incoming.priorities.every(id=>typeof id==='string')&&incoming.events.every(item=>item&&typeof item.id==='string'&&item.en&&item.de);if(!valid)throw new Error('invalid');askConfirm(t('importConfirm'),()=>{state=clone(incoming);save();render();notify(t('importSuccess'))})}catch{notify(t('importInvalid'))}};
   }
   document.getElementById('langEN').onclick=()=>{lang='en';compassEditor=null;store.set('career-garden-language',lang);render()};
   document.getElementById('langDE').onclick=()=>{lang='de';compassEditor=null;store.set('career-garden-language',lang);render()};
