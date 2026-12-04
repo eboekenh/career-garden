@@ -51,36 +51,40 @@ Career Garden brings these pieces together. It treats job search as a process of
   <br><sub>Responsive layout on mobile</sub>
 </p>
 
-## Data storage: a deliberate choice
+## Your data
 
-**The public demo has no shared database, on purpose.**
-A shared database would mean that I store other people's career notes, applications and
-mentoring insights. That makes me responsible for personal data under the GDPR: a privacy
-policy, secure storage, deletion requests and ongoing maintenance. For a free, non-commercial
-demo, keeping every visitor's data in their own browser is the safer and more honest option.
-Anyone can try the app right away, without an account, and nothing they type leaves their device.
+### 1. In the demo: your browser
+Everything you enter is saved in your own browser (`localStorage`). There is no account and no server.
 
-- No account, no backend, no tracking.
-- Data is stored only in the visitor's own browser (`localStorage`).
-- Users move their data with the JSON export and import.
+- Use **Export JSON backup** (on the "About the demo" page) to save your data as a file.
+- Use **Import JSON backup** to load it again, for example on another device or browser.
 - All companies, roles, people and notes in the demo are fictional.
 
-**For personal use, you can add your own storage.**
-The app is built so that a database can be connected for one person or one team.
-I use a private, account-based version myself to save my own progress across devices.
-Possible options:
+### 2. For personal use: connect your own storage
+If you want to keep your progress in an account and use it on several devices, connect the app
+to a database of your own. This is how I use Career Garden myself.
 
+**The quickest way: an AI assistant**
+1. Open [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai).
+2. Upload `index.html` or share the link to this repository.
+3. Ask: *"Connect this app to your built-in storage so my data is saved in my account."*
+4. Your data then stays in your own ChatGPT or Claude account.
+
+**For developers: a backend service**
 - [Supabase](https://supabase.com): Postgres database with authentication, EU regions available
 - [Firebase](https://firebase.google.com): Google's backend with Firestore and authentication
 - [PocketBase](https://pocketbase.io): open source backend in a single file, self-hosted
-- AI assistants such as [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai): give them
-  this repository or `index.html` and ask them to connect the app to their built-in storage.
-  Your data then stays in your own ChatGPT or Claude account. This is how I run my own version.
 
-With your own database or account, you are the one who controls the data, and the GDPR duties
-stay with you or your organization. Please check the terms of the service you choose.
+With your own storage, you control the data, and the GDPR duties stay with you or your
+organization. Please check the terms of the service you choose.
 
-**Need help?**
+### Why the public demo has no shared database
+This is a deliberate choice. A shared database would mean that I store other people's career
+notes, applications and mentoring insights, and that makes me responsible for their personal
+data under the GDPR. For a free, non-commercial demo, it is safer to keep each visitor's data on
+their own device. Anyone can try the app right away, without signing up.
+
+### Need help?
 If you or your organization would like to adapt Career Garden, for example with accounts,
 a team workspace or your own database, feel free to contact me on
 [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
