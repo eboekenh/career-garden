@@ -12,9 +12,7 @@ Collect opportunities, set priorities, keep mentoring insights and plan your nex
 ![Languages](https://img.shields.io/badge/UI-EN%20%7C%20DE-7d4568)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
-<!-- Live demo: add your Netlify or Google Sites link here, e.g.
-**[▶ Live demo](https://your-site.netlify.app)**
--->
+**[▶ Live demo](https://eboekenh.github.io/career-garden/)**
 
 ![Career Garden overview](docs/screenshots/overview-en.png)
 
