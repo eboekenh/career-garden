@@ -10,7 +10,7 @@ Collect opportunities, set priorities, keep mentoring insights and plan your nex
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-26715f)
 ![Languages](https://img.shields.io/badge/UI-EN%20%7C%20DE-7d4568)
-![License: MIT](https://img.shields.io/badge/license-MIT-a96e27)
+![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
 <!-- Live demo: add your Netlify or Google Sites link here, e.g.
 **[▶ Live demo](https://your-site.netlify.app)**
@@ -90,8 +90,8 @@ a team workspace or your own database, feel free to contact me on
 
 ## Make it your own
 
-Career Garden is meant to be adapted. Everything lives in `index.html`, so you can change it with
-any text editor or with an AI assistant.
+Career Garden is meant to be adapted for personal and noncommercial use (see [License](#license)).
+Everything lives in `index.html`, so you can change it with any text editor or with an AI assistant.
 
 **What you can change**
 
@@ -160,4 +160,9 @@ Open `index.html` in any modern browser. That's it.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Career Garden is free for personal use and other noncommercial purposes under the
+[PolyForm Noncommercial License 1.0.0](LICENSE). You may use it, adapt it and share your
+changes, as long as it is not for commercial purposes.
+
+For commercial use, for example in a paid product, a paid service or a company tool, please
+contact me on [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/) for permission.
