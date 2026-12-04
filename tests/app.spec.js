@@ -74,6 +74,17 @@ test.describe('start and navigation', () => {
     await page.click('#bannerBackup');
     await expect(page.locator('#cgModal')).toBeVisible();
     expect(JSON.parse(await page.locator('.cg-json').inputValue()).jobs).toHaveLength(6);
+    const backup = JSON.parse(await page.locator('.cg-json').inputValue());
+    await page.click('[data-cg="close"]');
+    await go(page, 'opportunities');
+    await page.locator('[data-delete-job]').first().click();
+    await page.click('[data-cg="yes"]');
+    const chooser = page.waitForEvent('filechooser');
+    await page.click('#bannerImport');
+    await (await chooser).setFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+    await page.click('[data-cg="yes"]');
+    await expect(toast(page)).toHaveText('Sicherung wurde erfolgreich importiert.');
+    await expect(page.locator('.job-grid .job')).toHaveCount(6);
   });
 
   test('every menu item opens its page and marks itself active', async ({ page }) => {
