@@ -36,6 +36,8 @@ Canonical portfolio URL for this release process: [Netlify](https://karrieregart
 | Date | Revision | Evidence | Status |
 | --- | --- | --- | --- |
 | 2026-12-04 | 0afd049569e5bde2b538f7e8c1ddb91ff689a5de | [Earlier CI run](https://github.com/eboekenh/career-garden/actions/runs/47350142476); review reported matching Netlify HTML after host additions and navigation only. | Historical review; not evidence for later commits. |
+| 2026-12-04 | b569c3ae799e81da476c76283c176caa94c5e08e | [Hosted run](https://github.com/eboekenh/career-garden/actions/runs/47365219363): 15 PASS, 0 FAIL, 2 PARTIAL; both HTML checks pass. | Hosted smoke successful; real-device M07 open. |
+| 2026-12-04 | 46a320c7d1cea1a917be4caa684ea509071f0aaa | [Regression CI](https://github.com/eboekenh/career-garden/actions/runs/47365788054): 58 passed. | Later app revision; hosted verification pending. |
 | Next release | Record exact SHA after commit | Add CI run and independent host checks. | Pending verification |
 
 ## Rollback

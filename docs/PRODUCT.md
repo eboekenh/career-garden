@@ -32,6 +32,7 @@ These are product requirements for the current demo. Existing test names identif
 | Now | P1 | Backup safety and transparent metrics | AC-05/06 implemented, automated checks pass and manual release smoke is recorded. |
 | Now | P1 | Scope and acceptance traceability | AC-01–06 linked to tests and reviewed against current behavior. |
 | Now | P2 | Release and test evidence | Release checklist, deployed revision and manual outcomes recorded. |
+| Next | P2 | Mobile UX and real-device verification (M07) | Visual and touch checks on physical phones/tablet and both hosts; resolve reproduced badge obstruction if any; record evidence and rerun hosted smoke on the release revision. See [test execution](TEST_EXECUTION.md). |
 | Next | P2 | Review backup edge cases and storage failure UX | Test malformed records, limits and storage failures; decide how to surface normalization/loss risks. |
 | Later | P3 | Evaluate optional synced adaptation | Validate demand and privacy/security design separately; no delivery commitment. |
 

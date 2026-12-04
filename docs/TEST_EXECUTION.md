@@ -33,3 +33,30 @@ Retest adjusts M05 to allow only the known missing-URL default and adds diagnost
 - Combined evidence at this revision: 15 PASS, 1 FAIL (geometry assertion), 1 PARTIAL. The CI job remains red as executed; the independent M09 result is a separate adjudication.
 
 A subsequent app commit [85fa62c](https://github.com/eboekenh/career-garden/commit/85fa62c581cbb889498d0a215bac1bb0b923c896) changes the data storage information panel. It is not covered by the preceding hosted evidence. A further run checks that revision, exact known Netlify injection, all four viewport screenshots, and overlapping enabled controls with Playwright trial clicks. No application behavior is changed by the QA update.
+
+## Third hosted execution — successful
+
+[Run 47365219363](https://github.com/eboekenh/career-garden/actions/runs/47365219363) · [Evidence ZIP](https://github.com/eboekenh/career-garden/actions/runs/47365219363/artifacts/15854624166) · [tested revision b569c3a](https://github.com/eboekenh/career-garden/commit/b569c3ae799e81da476c76283c176caa94c5e08e). Chromium; both public URLs; isolated browser contexts; synthetic records only.
+
+| ID | Netlify | GitHub Pages | Actual result |
+| --- | --- | --- | --- |
+| M01 | PASS | PASS | All seven sections in DE/EN; no page errors. |
+| M02 | PASS | PASS | Create, prioritize, reorder, edit, reload; KPI increment. |
+| M03 | PASS | PASS | Independent dated notes persist and sort correctly. |
+| M04 | PASS | PASS | Event creation, archive, restore, persistence. |
+| M05 | PASS | PASS | Backup export, cancel, replacement, invalid-input rejection. |
+| M06 | PASS | PASS | Shared cross-origin test: independent local data and explicit JSON transfer. |
+| M07 | PARTIAL | PARTIAL | Four viewports and seven pages checked; no horizontal overflow. Netlify: six badge-frame intersections, overlapping enabled controls passed trial click. Pages: no intersections. Real-device visual/touch inspection outstanding. |
+| M08 | PASS | PASS | Keyboard focus and dialog interaction. |
+| M09 | PASS | PASS | Pages HTML matches source; Netlify matches after removing only the identified host injection. |
+
+**15 PASS, 0 FAIL, 2 PARTIAL (17 checks; M06 counted once).** Hosted workflow concluded successfully. No confirmed functional failure remains in these executed scenarios. Trial clicks establish actionability under tested conditions, not actual touch behavior on physical devices.
+
+### Next release — P2 Mobile UX and device verification
+
+- Inspect the Netlify badge and adjacent controls on physical Android/iOS phones and a tablet; verify tap, scrolling and priority reordering, especially on narrow screens.
+- If an actual obstruction or confusing overlap is reproduced, adjust layout or host settings and retest. Do not remove required hosting attribution without permission.
+- Record device, OS/browser, viewport, screenshots, expected/actual and result. Close M07 only once manual visual and touch checks pass on both hosts.
+- Re-run hosted smoke on the exact new release revision. A later commit [46a320c](https://github.com/eboekenh/career-garden/commit/46a320c7d1cea1a917be4caa684ea509071f0aaa) changed the storage panel and added a backup shortcut. Its [local regression CI](https://github.com/eboekenh/career-garden/actions/runs/47365788054) passed all 58 tests (23.8 s); hosted smoke for this later revision is not yet verified by the above run. Verify the new shortcut and deployment before claiming full current-release verification.
+
+Release evidence is revision-specific. Physical device testing remains an open P2 validation item, not an established application defect.
