@@ -70,6 +70,10 @@ test.describe('start and navigation', () => {
     await expect(page.locator('#banner h2')).toHaveText('Datenspeicherung');
     await expect(page.locator('#banner')).toContainText('Deine Einträge bleiben in diesem Browser auf diesem Gerät.');
     await expect(page.locator('#banner')).toContainText('Die App überträgt sie an keinen Server.');
+    await expect(page.locator('#banner')).not.toContainText('JSON');
+    await page.click('#bannerBackup');
+    await expect(page.locator('#cgModal')).toBeVisible();
+    expect(JSON.parse(await page.locator('.cg-json').inputValue()).jobs).toHaveLength(6);
   });
 
   test('every menu item opens its page and marks itself active', async ({ page }) => {
