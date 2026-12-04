@@ -354,6 +354,131 @@ test.describe('robustness and layout', () => {
   });
 });
 
+const eventCard = (page, name) => page.locator('.event-list .event').filter({ hasText: name });
+
+async function addEvent(page, fields) {
+  await go(page, 'events');
+  await page.click('#addEvent');
+  for (const [name, value] of Object.entries(fields)) {
+    const field = page.locator(`#eventForm [name="${name}"]`);
+    if (await field.evaluate(el => el.tagName) === 'SELECT') await field.selectOption(value);
+    else await field.fill(value);
+  }
+  await page.click('#eventForm button[type=submit]');
+}
+
+test.describe('events', () => {
+  test('a new event is saved, sorted by date and survives a reload', async ({ page }) => {
+    await addEvent(page, { name: 'Jobmesse Berlin', date: '2026-12-12', where: 'Messe Berlin', status: 'registered', description: 'Stände für Data und KI' });
+    await expect(toast(page)).toHaveText('Veranstaltung wurde in diesem Browser gespeichert.');
+    await page.reload();
+    await go(page, 'events');
+    const names = await page.locator('.event-list .event h3').allTextContents();
+    expect(names).toEqual(['Verantwortungsvolle KI in der Praxis', 'Jobmesse Berlin', 'Data for Impact Meetup', 'Workshop: Die eigene Karrieregeschichte']);
+    const card = eventCard(page, 'Jobmesse Berlin');
+    await expect(card).toContainText('Angemeldet');
+    await expect(card).toContainText('Messe Berlin');
+    await go(page, 'overview');
+    expect((await kpis(page))[3]).toBe('4');
+  });
+
+  test('name and date are required', async ({ page }) => {
+    await go(page, 'events');
+    await page.click('#addEvent');
+    await page.fill('#eventForm [name=date]', '');
+    await page.click('#eventForm button[type=submit]');
+    expect(await page.locator('#eventForm [name=name]').evaluate(el => el.validity.valueMissing)).toBe(true);
+    await page.fill('#eventForm [name=name]', '   ');
+    await page.fill('#eventForm [name=date]', '2026-12-20');
+    await page.click('#eventForm button[type=submit]');
+    await expect(toast(page)).toHaveText('Bitte Name und Datum ausfüllen.');
+    await expect(page.locator('.event-list .event')).toHaveCount(3);
+  });
+
+  test('editing your own event updates it in both languages', async ({ page }) => {
+    await addEvent(page, { name: 'Alter Name', date: '2026-12-20' });
+    await eventCard(page, 'Alter Name').locator('[data-edit-event]').click();
+    await expect(page.locator('#eventForm')).not.toContainText('nur für die deutsche Fassung');
+    await page.fill('#eventForm [name=name]', 'Neuer Name');
+    await page.selectOption('#eventForm [name=status]', 'attended');
+    await page.click('#eventForm button[type=submit]');
+    await expect(eventCard(page, 'Neuer Name')).toContainText('Teilgenommen');
+    await page.click('#langEN');
+    await expect(eventCard(page, 'Neuer Name')).toContainText('Attended');
+  });
+
+  test('editing an example event changes only the current language version', async ({ page }) => {
+    await go(page, 'events');
+    await eventCard(page, 'Data for Impact Meetup').locator('[data-edit-event]').click();
+    await expect(page.locator('#eventForm')).toContainText('Deine Änderungen gelten nur für die deutsche Fassung.');
+    await page.fill('#eventForm [name=where]', 'Berlin · Impact Hub');
+    await page.click('#eventForm button[type=submit]');
+    await expect(eventCard(page, 'Data for Impact Meetup')).toContainText('Berlin · Impact Hub');
+    await page.click('#langEN');
+    await expect(eventCard(page, 'Data for Impact Meetup')).toContainText('Online');
+  });
+
+  test('events can be archived and restored', async ({ page }) => {
+    await go(page, 'events');
+    await eventCard(page, 'Data for Impact Meetup').locator('[data-archive-event]').click();
+    await expect(toast(page)).toHaveText('Veranstaltung wurde archiviert.');
+    await expect(page.locator('.event-list .event')).toHaveCount(2);
+    await expect(page.locator('[data-event-view="archive"]')).toHaveText('Archiv (1)');
+    await go(page, 'overview');
+    expect((await kpis(page))[3]).toBe('2');
+    await page.reload();
+    await go(page, 'events');
+    await page.click('[data-event-view="archive"]');
+    await expect(page.locator('[data-event-view="archive"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.event-list .event')).toHaveCount(1);
+    await eventCard(page, 'Data for Impact Meetup').locator('[data-archive-event]').click();
+    await expect(toast(page)).toHaveText('Veranstaltung wurde wiederhergestellt.');
+    await expect(page.locator('.empty')).toHaveText('Keine archivierten Veranstaltungen.');
+    await page.click('[data-event-view="current"]');
+    await expect(page.locator('.event-list .event')).toHaveCount(3);
+  });
+
+  test('deleting an event asks first', async ({ page }) => {
+    await go(page, 'events');
+    const card = eventCard(page, 'Responsible AI').or(eventCard(page, 'Verantwortungsvolle KI'));
+    await card.locator('[data-delete-event]').click();
+    await page.click('[data-cg="no"]');
+    await expect(page.locator('.event-list .event')).toHaveCount(3);
+    await card.locator('[data-delete-event]').click();
+    await page.click('[data-cg="yes"]');
+    await expect(toast(page)).toHaveText('Veranstaltung wurde gelöscht.');
+    await expect(page.locator('.event-list .event')).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      await page.locator('[data-delete-event]').first().click();
+      await page.click('[data-cg="yes"]');
+    }
+    await expect(page.locator('.empty')).toContainText('Noch keine Veranstaltungen.');
+    await go(page, 'overview');
+    expect((await kpis(page))[3]).toBe('0');
+  });
+
+  test('event changes are part of the backup', async ({ page }) => {
+    await addEvent(page, { name: 'Backup Event', date: '2027-02-01' });
+    await eventCard(page, 'Verantwortungsvolle KI').locator('[data-archive-event]').click();
+    const backup = await exportBackup(page);
+    await go(page, 'about');
+    await page.click('#resetDemo');
+    await page.click('[data-cg="yes"]');
+    await importBackup(page, backup);
+    await go(page, 'events');
+    await expect(eventCard(page, 'Backup Event')).toHaveCount(1);
+    await expect(page.locator('[data-event-view="archive"]')).toHaveText('Archiv (1)');
+  });
+
+  test('event form input survives a language switch', async ({ page }) => {
+    await go(page, 'events');
+    await page.click('#addEvent');
+    await page.fill('#eventForm [name=name]', 'Halbfertig');
+    await page.click('#langEN');
+    await expect(page.locator('#eventForm [name=name]')).toHaveValue('Halbfertig');
+  });
+});
+
 // Fixes from the pre-launch audit (BUG-04 to BUG-08).
 test.describe('audit fixes', () => {
   test('mentoring notes are kept without pressing save, also after a reload', async ({ page }) => {
@@ -413,10 +538,11 @@ test.describe('audit fixes', () => {
     await expect(page.locator('#nav [aria-current="page"]')).toHaveAttribute('data-page', 'overview');
   });
 
-  for (const id of ['overview', 'opportunities', 'mentoring', 'compass', 'about']) {
+  for (const id of ['overview', 'opportunities', 'mentoring', 'events', 'compass', 'about']) {
     test(`no WCAG 2 A/AA violations on ${id}`, async ({ page }) => {
       await go(page, id);
       if (id === 'opportunities') await page.click('#addJob');
+      if (id === 'events') await page.click('#addEvent');
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
       expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
     });
