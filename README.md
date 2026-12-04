@@ -97,8 +97,6 @@ a team workspace or your own database, feel free to contact me on
 
 ## Deploy
 
-The app is a static file, so any static host works.
-
 **Netlify (drag and drop)**
 1. Go to [app.netlify.com/drop](https://app.netlify.com/drop).
 2. Drag the folder that contains `index.html` onto the page.
