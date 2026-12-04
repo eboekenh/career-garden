@@ -25,4 +25,11 @@ First run: 12 PASS, 4 FAIL, 1 PARTIAL (17 checks, M06 counted once). The run fai
 
 ## Follow-up
 
-Retest adjusts M05 to allow only the known missing-URL default and adds diagnostic evidence for Netlify badge overlap and HTML differences. No application behavior has been changed. Results are pending verification at the time of this entry.
+Retest adjusts M05 to allow only the known missing-URL default and adds diagnostic evidence for Netlify badge overlap and HTML differences. No application behavior has been changed. [Second run 47364438643](https://github.com/eboekenh/career-garden/actions/runs/47364438643) · [Evidence ZIP](https://github.com/eboekenh/career-garden/actions/runs/47364438643/artifacts/15854759166) · [test revision 35d64bd](https://github.com/eboekenh/career-garden/commit/35d64bdb1231b8eb48ad523942bf0f29efd55ac8).
+
+- M05: **PASS on both hosts** — export, cancel, replacement, invalid-input rejection all verified after correcting the optional URL comparison.
+- M09: Pages **PASS**; Netlify raw automated comparison failed. Independent byte comparison of the downloaded served HTML confirmed the only differences were the identified Netlify hosting comment and injected /.netlify/scripts/hud badge script. Removing exactly these two additions produced identical HTML, SHA256 002a1d229f80d6695ea0a921c8d6d15126bf7fa2ae7c6ae7f21033df9fef9129. Therefore M09 is **PASS after independent comparison** for this revision; the automation needs the precise host injection rule.
+- M07: Pages **PARTIAL**; Netlify geometry assertion failed at 375×812 on Priorities because the hosting iframe intersects two controls. The captured image shows the visible pill just below the buttons; actual interaction obstruction was not established. Treat as a possible usability issue, not a confirmed broken feature. Further hit-target checks are needed.
+- Combined evidence at this revision: 15 PASS, 1 FAIL (geometry assertion), 1 PARTIAL. The CI job remains red as executed; the independent M09 result is a separate adjudication.
+
+A subsequent app commit [85fa62c](https://github.com/eboekenh/career-garden/commit/85fa62c581cbb889498d0a215bac1bb0b923c896) changes the data storage information panel. It is not covered by the preceding hosted evidence. A further run checks that revision, exact known Netlify injection, all four viewport screenshots, and overlapping enabled controls with Playwright trial clicks. No application behavior is changed by the QA update.
