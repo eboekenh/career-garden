@@ -121,7 +121,7 @@ Career Garden is meant to be adapted. Everything lives in `index.html`, so you c
 
 - One self-contained `index.html` file: HTML, CSS and vanilla JavaScript.
 - No framework, no build step, no external requests.
-- End-to-end tests with [Playwright](https://playwright.dev), run on every push with GitHub Actions. Node.js is only needed for the tests, not for the app.
+- End-to-end and accessibility tests with [Playwright](https://playwright.dev), run on every push with GitHub Actions. Node.js is only needed for the tests, not for the app.
 - Works when embedded in a sandboxed iframe (for example Google Sites): confirmations use an in-page dialog, the JSON export has a copy fallback, and the app still runs when browser storage is blocked.
 
 ## Deploy
@@ -160,10 +160,11 @@ npx playwright install chromium
 npm test
 ```
 
-They also cover the fixes from a pre-launch audit: editing in both languages, safe handling of
-imported backups and notifications that stay clear of hosting badges. Known issues that are not
-fixed yet are kept as `test.fixme` in `tests/app.spec.js`, so each fix can be checked by removing
-the `.fixme`.
+They also cover every fix from a pre-launch audit: editing in both languages, safe handling of
+imported backups, notifications that stay clear of hosting badges, notes that save while you
+type, form input that survives a language switch, live search, keyboard focus in dialogs and an
+automated accessibility check ([axe-core](https://github.com/dequelabs/axe-core), WCAG 2 A/AA)
+on the main pages.
 
 ## Project structure
 
