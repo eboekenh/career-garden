@@ -31,7 +31,7 @@ Career Garden brings these pieces together. It treats job search as a process of
 | --- | --- |
 | **Opportunities** | Add, edit and delete roles. Search, filter by category and status, sort by fit score. |
 | **Priorities** | Build a shortlist and reorder it by importance. |
-| **Mentoring** | Keep discussion topics, insights and agreed actions from mentoring sessions. |
+| **Mentoring** | Keep one entry per conversation, by date: topics to discuss, key insights and next actions. A filled-in example comes first, new conversations are added below with empty cards. Notes save while you type. |
 | **Events** | Add, edit and delete career events and learning activities, sorted by date. Archive past ones and restore them when needed. |
 | **Career compass** | Write down role themes, strengths, working conditions and boundaries. Every text is editable. |
 | **Backup** | Export all data as JSON and import it on another device. |
@@ -150,7 +150,7 @@ Open `index.html` in any modern browser. That's it.
 ## Tests
 
 The tests open the app in a real browser and use it like a visitor: they add, edit and delete
-opportunities and events, archive events, switch languages, reorder priorities, save notes, export and import backups and
+opportunities and events, archive events, add dated mentoring conversations, switch languages, reorder priorities, export and import backups and
 check the layout on mobile, tablet and desktop. Each test starts with a fresh browser profile,
 so it always begins with the synthetic demo data.
 

@@ -248,7 +248,7 @@ test.describe('backup, import and reset', () => {
     await go(page, 'about');
     await page.click('#exportData');
     const data = JSON.parse(await page.locator('.cg-json').inputValue());
-    expect(Object.keys(data)).toEqual(expect.arrayContaining(['jobs', 'priorities', 'notes', 'events']));
+    expect(Object.keys(data)).toEqual(expect.arrayContaining(['jobs', 'priorities', 'sessions', 'events']));
     expect(data.jobs).toHaveLength(6);
     const download = page.waitForEvent('download');
     await page.click('[data-cg="dl"]');
@@ -476,6 +476,102 @@ test.describe('events', () => {
     await page.fill('#eventForm [name=name]', 'Halbfertig');
     await page.click('#langEN');
     await expect(page.locator('#eventForm [name=name]')).toHaveValue('Halbfertig');
+  });
+});
+
+const sessionBlocks = page => page.locator('[data-session-block]');
+
+test.describe('mentoring conversations', () => {
+  test('the example conversation comes first with its date', async ({ page }) => {
+    await go(page, 'mentoring');
+    await expect(sessionBlocks(page)).toHaveCount(1);
+    const example = sessionBlocks(page).first();
+    await expect(example.locator('.session-title')).toHaveText('27. November 2026');
+    await expect(example).toContainText('Beispiel');
+    await expect(example.locator('textarea[data-note=topics]')).toHaveValue(/Welcher Rollenbereich/);
+  });
+
+  test('a new conversation is added below with empty cards and today\'s date', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.locator('[data-add-session]').last().click();
+    await expect(toast(page)).toHaveText('Neues Gespräch wurde unten angelegt.');
+    await expect(sessionBlocks(page)).toHaveCount(2);
+    const added = sessionBlocks(page).last();
+    const today = await page.evaluate(() => new Date().toISOString().slice(0, 10));
+    await expect(added.locator('[data-session-date]')).toHaveValue(today);
+    for (const field of ['topics', 'insights', 'actions']) {
+      await expect(added.locator(`textarea[data-note=${field}]`)).toHaveValue('');
+    }
+    await expect(added.locator('textarea[data-note=topics]')).toBeFocused();
+    await expect(added).not.toContainText('Beispiel');
+  });
+
+  test('each conversation keeps its own notes after a reload', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.locator('[data-add-session]').first().click();
+    await sessionBlocks(page).last().locator('[data-session-date]').fill('2026-12-01');
+    await sessionBlocks(page).last().locator('[data-session-date]').dispatchEvent('change');
+    await sessionBlocks(page).last().locator('textarea[data-note=topics]').fill('Thema Dezember');
+    await page.locator('[data-add-session]').first().click();
+    await sessionBlocks(page).last().locator('[data-session-date]').fill('2026-12-15');
+    await sessionBlocks(page).last().locator('[data-session-date]').dispatchEvent('change');
+    await sessionBlocks(page).last().locator('textarea[data-note=actions]').fill('Schritt Mitte Dezember');
+    await page.waitForTimeout(600);
+    await page.reload();
+    await go(page, 'mentoring');
+    await expect(page.locator('.session-title')).toHaveText(['27. November 2026', '1. Dezember 2026', '15. Dezember 2026']);
+    await expect(sessionBlocks(page).nth(1).locator('textarea[data-note=topics]')).toHaveValue('Thema Dezember');
+    await expect(sessionBlocks(page).nth(1).locator('textarea[data-note=actions]')).toHaveValue('');
+    await expect(sessionBlocks(page).nth(2).locator('textarea[data-note=actions]')).toHaveValue('Schritt Mitte Dezember');
+    await expect(sessionBlocks(page).first().locator('textarea[data-note=topics]')).toHaveValue(/Welcher Rollenbereich/);
+  });
+
+  test('changing a date sorts the conversations by date', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.locator('[data-add-session]').first().click();
+    await sessionBlocks(page).last().locator('textarea[data-note=topics]').fill('Später');
+    await page.locator('[data-add-session]').first().click();
+    const date = sessionBlocks(page).last().locator('[data-session-date]');
+    await date.fill('2026-01-05');
+    await date.dispatchEvent('change');
+    await sessionBlocks(page).nth(1).locator('textarea[data-note=topics]').waitFor();
+    await expect(sessionBlocks(page).nth(1).locator('.session-title')).toHaveText('5. Januar 2026');
+    await expect(sessionBlocks(page).nth(2).locator('textarea[data-note=topics]')).toHaveValue('Später');
+  });
+
+  test('a conversation can be deleted after confirming', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.locator('[data-add-session]').first().click();
+    await sessionBlocks(page).last().locator('[data-delete-session]').click();
+    await page.click('[data-cg="no"]');
+    await expect(sessionBlocks(page)).toHaveCount(2);
+    await sessionBlocks(page).last().locator('[data-delete-session]').click();
+    await page.click('[data-cg="yes"]');
+    await expect(toast(page)).toHaveText('Gespräch wurde gelöscht.');
+    await expect(sessionBlocks(page)).toHaveCount(1);
+    await sessionBlocks(page).first().locator('[data-delete-session]').click();
+    await page.click('[data-cg="yes"]');
+    await expect(page.locator('.empty')).toContainText('Noch keine Gespräche.');
+  });
+
+  test('conversations are part of the backup, and older backups with one set of notes still import', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.locator('[data-add-session]').first().click();
+    await sessionBlocks(page).last().locator('textarea[data-note=insights]').fill('Im Backup');
+    const backup = await exportBackup(page);
+    expect(backup.sessions).toHaveLength(2);
+    await go(page, 'about');
+    await page.click('#resetDemo');
+    await page.click('[data-cg="yes"]');
+    await importBackup(page, backup);
+    await go(page, 'mentoring');
+    await expect(sessionBlocks(page).last().locator('textarea[data-note=insights]')).toHaveValue('Im Backup');
+    const older = { ...backup, notes: { topics: 'Alt', insights: 'Alte Erkenntnis', actions: '' } };
+    delete older.sessions;
+    await importBackup(page, older);
+    await go(page, 'mentoring');
+    await expect(sessionBlocks(page)).toHaveCount(1);
+    await expect(sessionBlocks(page).first().locator('textarea[data-note=insights]')).toHaveValue('Alte Erkenntnis');
   });
 });
 
