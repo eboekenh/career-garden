@@ -51,12 +51,36 @@ Career Garden brings these pieces together. It treats job search as a process of
   <br><sub>Responsive layout on mobile</sub>
 </p>
 
-## Privacy by design
+## Data storage: a deliberate choice
+
+**The public demo has no shared database, on purpose.**
+A shared database would mean that I store other people's career notes, applications and
+mentoring insights. That makes me responsible for personal data under the GDPR: a privacy
+policy, secure storage, deletion requests and ongoing maintenance. For a free, non-commercial
+demo, keeping every visitor's data in their own browser is the safer and more honest option.
+Anyone can try the app right away, without an account, and nothing they type leaves their device.
 
 - No account, no backend, no tracking.
-- All data is stored only in the visitor's own browser (`localStorage`).
-- Nothing is sent to a server. Users move their data with the JSON export and import.
+- Data is stored only in the visitor's own browser (`localStorage`).
+- Users move their data with the JSON export and import.
 - All companies, roles, people and notes in the demo are fictional.
+
+**For personal use, you can add your own storage.**
+The app is built so that a database can be connected for one person or one team.
+I use a private, account-based version myself to save my own progress across devices.
+Possible options:
+
+- [Supabase](https://supabase.com): Postgres database with authentication, EU regions available
+- [Firebase](https://firebase.google.com): Google's backend with Firestore and authentication
+- [PocketBase](https://pocketbase.io): open source backend in a single file, self-hosted
+
+With your own database, you are the one who controls the data, and the GDPR duties stay with
+you or your organization.
+
+**Need help?**
+If you or your organization would like to adapt Career Garden, for example with accounts,
+a team workspace or your own database, feel free to contact me on
+[LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
 
 ## Tech
 
@@ -105,7 +129,7 @@ Open `index.html` in any modern browser. That's it.
 ## Author
 
 **Ecem Bökenheide**, engineer working at the intersection of engineering domain knowledge and applied AI.
-GitHub: [@eboekenh](https://github.com/eboekenh)
+[LinkedIn](https://www.linkedin.com/in/ecemboekenheide/) · [GitHub](https://github.com/eboekenh)
 
 ## License
 
