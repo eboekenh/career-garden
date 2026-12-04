@@ -313,7 +313,7 @@ test.describe('backup, import and reset', () => {
     expect(data.jobs).toHaveLength(6);
     const download = page.waitForEvent('download');
     await page.click('[data-cg="dl"]');
-    expect((await download).suggestedFilename()).toMatch(/^career-garden-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    expect((await download).suggestedFilename()).toMatch(/^career-garden-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
   });
 
   test('importing a backup restores the data', async ({ page }) => {
@@ -649,6 +649,120 @@ test.describe('mentoring conversations', () => {
     await go(page, 'mentoring');
     await expect(sessionBlocks(page)).toHaveCount(1);
     await expect(sessionBlocks(page).first().locator('textarea[data-note=insights]')).toHaveValue('Alte Erkenntnis');
+  });
+});
+
+// A backup must bring back everything: every area, its order and its state.
+async function changeEverything(page) {
+  await addOpportunity(page, { company: 'Eigene GmbH', title: 'Eigene Rolle', url: 'https://example.org/job', status: 'interview', score: '8.5' });
+  await jobCard(page, 'Verdant Energy Lab').locator('[data-edit-job]').click();
+  await page.fill('#jobForm [name=location]', 'Remote');
+  await page.click('#jobForm button[type=submit]');
+  await jobCard(page, 'Future').locator('[data-delete-job]').click();
+  await page.click('[data-cg="yes"]');
+  await jobCard(page, 'Eigene GmbH').locator('[data-priority]').click();
+  await page.locator('[data-move="-1"]').last().click();
+  await page.locator('[data-move="-1"]').nth(1).click();
+  await page.locator('.priority [data-priority]').last().click();
+  await go(page, 'mentoring');
+  await page.locator('textarea[data-note=topics]').first().fill('Beispiel angepasst');
+  await page.locator('[data-add-session]').first().click();
+  await page.locator('[data-session-block]').last().locator('textarea[data-note=actions]').fill('Neuer Schritt');
+  await page.waitForTimeout(600);
+  await go(page, 'events');
+  await eventCard(page, 'Data for Impact').locator('[data-archive-event]').click();
+  await addEvent(page, { name: 'Eigene Messe', date: '2027-03-01', status: 'registered' });
+  await go(page, 'compass');
+  await page.locator('[data-edit-compass]').nth(1).click();
+  await page.fill('#compassInput', 'Meine Stärken');
+  await page.click('[data-save-compass]');
+  await go(page, 'overview');
+  await page.click('#nextThought');
+}
+
+async function downloadBackup(page, testInfo) {
+  await page.click('#bannerBackup');
+  const download = page.waitForEvent('download');
+  await page.click('[data-cg="dl"]');
+  const file = testInfo.outputPath((await download).suggestedFilename());
+  await (await download).saveAs(file);
+  await page.click('[data-cg="close"]');
+  return file;
+}
+
+async function importFile(page, file) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#bannerImport');
+  await (await chooser).setFiles(file);
+  await page.click('[data-cg="yes"]');
+  await expect(toast(page)).toHaveText(/importiert|imported/);
+}
+
+const withoutMeta = data => { const { exportedAt, ...rest } = data; return rest; };
+
+test.describe('backup completeness', () => {
+  test('a backup restores every area exactly, including the order of priorities', async ({ page }, testInfo) => {
+    await changeEverything(page);
+    const before = await exportBackup(page);
+    expect(before.priorities).toHaveLength(3);
+    const file = await downloadBackup(page, testInfo);
+    expect(withoutMeta(JSON.parse(require('fs').readFileSync(file, 'utf8')))).toEqual(withoutMeta(before));
+
+    await go(page, 'priorities');
+    while (await page.locator('.priority [data-priority]').count()) await page.locator('.priority [data-priority]').first().click();
+    await go(page, 'about');
+    await page.click('#resetDemo');
+    await page.click('[data-cg="yes"]');
+    await importFile(page, file);
+
+    expect(withoutMeta(await exportBackup(page))).toEqual(withoutMeta(before));
+    await go(page, 'priorities');
+    const names = await page.locator('.priority .company').allTextContents();
+    const ids = before.priorities.map(id => before.jobs.find(job => job.id === id).company);
+    expect(names).toEqual(ids);
+    await page.reload();
+    expect(withoutMeta(await exportBackup(page))).toEqual(withoutMeta(before));
+  });
+
+  test('a backup moves everything to another browser', async ({ page, browser }, testInfo) => {
+    await changeEverything(page);
+    const before = await exportBackup(page);
+    const file = await downloadBackup(page, testInfo);
+    const other = await (await browser.newContext({ locale: 'de-DE' })).newPage();
+    await other.goto('/');
+    await importFile(other, file);
+    expect(withoutMeta(await exportBackup(other))).toEqual(withoutMeta(before));
+    await other.reload();
+    expect(withoutMeta(await exportBackup(other))).toEqual(withoutMeta(before));
+  });
+
+  test('the backup records when it was made and the interface language', async ({ page }) => {
+    await page.click('#langEN');
+    const backup = await exportBackup(page);
+    expect(backup.app).toBe('career-garden');
+    expect(backup.language).toBe('en');
+    expect(Math.abs(Date.now() - Date.parse(backup.exportedAt))).toBeLessThan(60000);
+    await page.click('#langDE');
+    await importBackup(page, backup);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('before importing, the dialog shows the date and content of the backup', async ({ page }) => {
+    await changeEverything(page);
+    const backup = await exportBackup(page);
+    await importBackup(page, backup, { confirm: false });
+    const message = page.locator('#cgModal .cg-msg');
+    await expect(message).toContainText('Sicherung vom');
+    await expect(message).toContainText('Chancen: 6 · Prioritäten: 3 · Gespräche: 2 · Veranstaltungen: 4');
+    await page.click('[data-cg="no"]');
+    const { exportedAt, app, version, language, ...older } = backup;
+    await importBackup(page, older, { confirm: false });
+    await expect(message).toContainText('Sicherung ohne Datum (ältere Version)');
+  });
+
+  test('every backup gets its own file name with date and time', async ({ page }, testInfo) => {
+    const file = await downloadBackup(page, testInfo);
+    expect(require('path').basename(file)).toMatch(/^career-garden-backup-\d{4}-\d{2}-\d{2}-\d{4}\.json$/);
   });
 });
 
