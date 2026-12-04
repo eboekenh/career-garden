@@ -62,15 +62,14 @@ Everything you enter is saved in your own browser (`localStorage`). There is no 
 
 ### 2. For personal use: connect your own storage
 If you want to keep your progress in an account and use it on several devices, connect the app
-to a database of your own. This is how I use Career Garden myself.
+to storage of your own. This is how I use Career Garden myself.
 
-**The quickest way: an AI assistant**
-1. Open [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai).
-2. Upload `index.html` or share the link to this repository.
-3. Ask: *"Connect this app to your built-in storage so my data is saved in my account."*
-4. Your data then stays in your own ChatGPT or Claude account.
-
-**For developers: a backend service**
+- **AI assistants such as [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai):**
+  upload `index.html` or share the link to this repository and ask:
+  *"Connect this app to your built-in storage so my data is saved in my account."*
+  Your data then stays in your own account. This needs a version of the assistant that can build
+  and run apps with saved data (for example its workspace or agent features), not only chat.
+  These features change often, so check what your plan offers and give it a try.
 - [Supabase](https://supabase.com): Postgres database with authentication, EU regions available
 - [Firebase](https://firebase.google.com): Google's backend with Firestore and authentication
 - [PocketBase](https://pocketbase.io): open source backend in a single file, self-hosted
@@ -88,6 +87,29 @@ their own device. Anyone can try the app right away, without signing up.
 If you or your organization would like to adapt Career Garden, for example with accounts,
 a team workspace or your own database, feel free to contact me on
 [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
+
+## Make it your own
+
+Career Garden is meant to be adapted. Everything lives in `index.html`, so you can change it with
+any text editor or with an AI assistant.
+
+**What you can change**
+
+| What | Where in `index.html` |
+| --- | --- |
+| Colors | CSS variables in `:root` at the top of the `<style>` block |
+| All texts in English and German | the `COPY` object |
+| Demo opportunities, events and notes | the `SEED` object |
+| "A thought for today" quotes | the `THOUGHTS` object |
+| Storage key in the browser | `STORAGE` (change it if you run several versions side by side) |
+
+**How to do it**
+1. Fork this repository on GitHub, or download `index.html`.
+2. Change what you need. You can also give the file to ChatGPT or Claude and describe your
+   changes, for example: *"Add a category for public sector jobs and translate it into German."*
+3. Open `index.html` in your browser to check the result.
+4. Publish it: drag the folder onto [Netlify Drop](https://app.netlify.com/drop), or connect your
+   fork to Netlify so every change goes live automatically (see [Deploy](#deploy)).
 
 ## Tech
 
