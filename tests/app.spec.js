@@ -244,6 +244,36 @@ test.describe('priorities, notes and compass', () => {
 });
 
 test.describe('backup, import and reset', () => {
+  test('active opportunities count includes preparation, applied, interview and offer only', async ({ page }) => {
+    const backup = await exportBackup(page);
+    const statuses = ['saved', 'considering', 'preparing', 'applied', 'interview', 'offer', 'rejected'];
+    backup.jobs = statuses.map((status, i) => ({ ...backup.jobs[0], id: 'kpi-' + i, status }));
+    backup.priorities = [];
+    await importBackup(page, backup);
+    await go(page, 'overview');
+    await expect(page.locator('.stat').nth(2)).toContainText('Aktive Chancen');
+    await expect(page.locator('.stat strong').nth(2)).toHaveText('4');
+    await page.click('#langEN');
+    await expect(page.locator('.stat').nth(2)).toContainText('Active opportunities');
+    await expect(page.locator('.stat strong').nth(2)).toHaveText('4');
+  });
+
+  test('backup help and replacement warning are visible in both languages', async ({ page }) => {
+    const backup = await exportBackup(page);
+    await expect(page.locator('#root')).toContainText('synchronisieren sich nicht automatisch');
+    await expect(page.locator('#root')).toContainText('nicht zusammengeführt');
+    await expect(page.locator('#root')).toContainText('unverschlüsselt');
+    await importBackup(page, backup, { confirm: false });
+    await expect(page.locator('#cgModal')).toContainText('nicht zusammengeführt');
+    await page.keyboard.press('Escape');
+    await page.click('#langEN');
+    await expect(page.locator('#root')).toContainText('do not sync automatically');
+    await expect(page.locator('#root')).toContainText('unencrypted');
+    await importBackup(page, backup, { confirm: false });
+    await expect(page.locator('#cgModal')).toContainText('Records are not merged');
+    await page.keyboard.press('Escape');
+  });
+
   test('export contains all data and offers a download', async ({ page }) => {
     await go(page, 'about');
     await page.click('#exportData');

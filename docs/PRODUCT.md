@@ -1,0 +1,38 @@
+# Product scope and acceptance criteria
+
+Career Garden is a non-commercial, bilingual (DE/EN), local-first career orientation workspace. This document describes the public demo, not a hosted account product.
+
+## User and problem
+
+Primary user: a professional exploring career directions, comparing opportunities, preparing mentoring conversations and tracking career events. Job bookmarks, notes and next steps are often scattered. The goal is to support deliberate career decisions and make the next action visible.
+
+Core journey: capture an opportunity → assess fit and trade-offs → shortlist and order it → record the next step → revisit it after mentoring.
+
+In scope: opportunity CRUD, search/filter/sort, ordered shortlist, dated mentoring notes, event archive/restore, editable compass, overview, language switch, local persistence and JSON transfer.
+
+Out of scope: accounts, server-side storage, automatic cross-device/site sync, automated job scraping/application submission, AI scoring, multi-user access, calendar integrations and analytics. These are not promises.
+
+## Acceptance criteria and traceability
+
+These are product requirements for the current demo. Existing test names identify coverage, not a new successful test run.
+
+| ID | Acceptance criterion (given / when / then) | Evidence in [app.spec.js](../tests/app.spec.js) |
+| --- | --- | --- |
+| AC-01 | Given an opportunity form, when valid company/title and fit score 0–10 are saved, then the entry survives reload, appears in search/filter results and can be edited/deleted; invalid required fields are rejected. | New opportunity; required fields; fit score; filters and sorting; delete. |
+| AC-02 | Given saved opportunities, when shortlisted and reordered, then the order survives reload; deleting a job removes its priority reference. | Priorities can be added, reordered and removed; delete asks first. |
+| AC-03 | Given two dated mentoring conversations, when different notes are entered and saved (including autosave), then after reload each conversation retains its own notes; switching language does not duplicate them. | Each conversation keeps its own notes; mentoring notes saved and shared between languages; audit autosave. |
+| AC-04 | Given an event, when added with a name/date, then it persists and sorts by date; archiving hides it from the current list and restoring brings it back. | New event; events can be archived and restored. |
+| AC-05 | Given one opportunity in each of the seven statuses, when viewing the overview, then active opportunities equals four (preparing, applied, interview, offer) in both languages. It is not a submitted-application KPI. | Overview figures; active opportunities count includes preparation, applied, interview and offer only. |
+| AC-06 | Given a workspace and valid JSON backup, when importing, then a replacement warning appears before confirmation; cancel leaves data unchanged, confirm replaces rather than merges; invalid files are rejected. Before import, help explains independent origins, export first and sensitive backups. | Backup/import/reset suite; backup help and replacement warning; manual cross-origin check in test plan. |
+
+## Prioritized backlog
+
+| Horizon | Priority | Item | Done when |
+| --- | --- | --- | --- |
+| Now | P1 | Backup safety and transparent metrics | AC-05/06 implemented, automated checks pass and manual release smoke is recorded. |
+| Now | P1 | Scope and acceptance traceability | AC-01–06 linked to tests and reviewed against current behavior. |
+| Now | P2 | Release and test evidence | Release checklist, deployed revision and manual outcomes recorded. |
+| Next | P2 | Review backup edge cases and storage failure UX | Test malformed records, limits and storage failures; decide how to surface normalization/loss risks. |
+| Later | P3 | Evaluate optional synced adaptation | Validate demand and privacy/security design separately; no delivery commitment. |
+
+Success signals for a future evaluation: users can explain why a role is prioritized, find their next action, and correctly describe what restoring a backup does. No usage telemetry is collected by the app and no measured adoption or outcome is claimed.
