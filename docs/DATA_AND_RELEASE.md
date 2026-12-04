@@ -21,6 +21,8 @@ Import rejects files over 1 MiB, invalid JSON and unsupported top-level shapes. 
 
 ## Release procedure
 
+See [TEST_EXECUTION.md](TEST_EXECUTION.md) for dated test evidence. The hosted smoke workflow is available for on-demand checks; manual visual verification is still required.
+
 Canonical portfolio URL for this release process: [Netlify](https://karrieregarten.netlify.app/). [GitHub Pages](https://eboekenh.github.io/career-garden/) is an alternate deployment with independent storage. This designation is a documentation convention; it does not change hosting configuration.
 
 1. Record the intended main commit SHA and scope. Inspect the diff; avoid secrets and real records.
