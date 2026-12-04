@@ -1,0 +1,389 @@
+// @ts-check
+// End-to-end tests for Career Garden. They run against index.html in a fresh browser
+// profile per test, so every test starts with the synthetic demo data.
+const { test, expect } = require('@playwright/test');
+
+const STORAGE = 'career-garden-demo-v1';
+const PAGES = ['about', 'overview', 'opportunities', 'priorities', 'mentoring', 'events', 'compass'];
+
+const go = (page, id) => page.click(`#nav button[data-page="${id}"]`);
+const kpis = page => page.locator('.stat strong').allTextContents();
+const jobCard = (page, company) => page.locator('.job-grid .job').filter({ hasText: company });
+const toast = page => page.locator('#toast');
+
+async function addOpportunity(page, fields) {
+  await go(page, 'opportunities');
+  await page.click('#addJob');
+  for (const [name, value] of Object.entries(fields)) {
+    const field = page.locator(`#jobForm [name="${name}"]`);
+    if (await field.evaluate(el => el.tagName) === 'SELECT') await field.selectOption(value);
+    else await field.fill(value);
+  }
+  await page.click('#jobForm button[type=submit]');
+}
+
+async function exportBackup(page) {
+  await go(page, 'about');
+  await page.click('#exportData');
+  const json = await page.locator('.cg-json').inputValue();
+  await page.click('[data-cg="close"]');
+  return JSON.parse(json);
+}
+
+async function importBackup(page, data, { confirm = true } = {}) {
+  await go(page, 'about');
+  await page.setInputFiles('#importData', {
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(typeof data === 'string' ? data : JSON.stringify(data)),
+  });
+  if (confirm) await page.click('[data-cg="yes"]');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+test.describe('start and navigation', () => {
+  test('opens in German on the overview without console errors', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.reload();
+    await expect(page).toHaveTitle('Career Garden · Karrieregarten');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('#crumb')).toHaveText('Übersicht');
+    expect(errors).toEqual([]);
+  });
+
+  test('every menu item opens its page and marks itself active', async ({ page }) => {
+    for (const id of PAGES) {
+      await go(page, id);
+      await expect(page.locator('#nav button.active')).toHaveAttribute('data-page', id);
+    }
+  });
+
+  test('language switch changes the interface and survives a reload', async ({ page }) => {
+    await page.click('#langEN');
+    await expect(page.locator('#crumb')).toHaveText('Overview');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await expect(page.locator('#crumb')).toHaveText('Overview');
+    await page.click('#langDE');
+    await expect(page.locator('#crumb')).toHaveText('Übersicht');
+  });
+
+  test('overview figures match the demo data', async ({ page }) => {
+    expect(await kpis(page)).toEqual(['6', '3', '3', '3']);
+  });
+});
+
+test.describe('opportunities', () => {
+  test('a new opportunity is saved, survives a reload and updates the figures', async ({ page }) => {
+    await addOpportunity(page, {
+      company: 'Testfirma QA', title: 'QA Rolle', location: 'Leipzig',
+      url: 'https://example.org/job', status: 'applied', score: '9.5',
+    });
+    await expect(toast(page)).toHaveText('Chance wurde in diesem Browser gespeichert.');
+    await page.reload();
+    await go(page, 'opportunities');
+    const card = jobCard(page, 'Testfirma QA');
+    await expect(card).toHaveCount(1);
+    const link = card.locator('a');
+    await expect(link).toHaveAttribute('href', 'https://example.org/job');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await go(page, 'overview');
+    expect(await kpis(page)).toEqual(['7', '3', '4', '3']);
+  });
+
+  test('company and role title are required, whitespace is not accepted', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    await page.click('#jobForm button[type=submit]');
+    expect(await page.locator('#jobForm [name=company]').evaluate(el => el.validity.valueMissing)).toBe(true);
+    await page.fill('#jobForm [name=company]', '   ');
+    await page.fill('#jobForm [name=title]', '   ');
+    await page.click('#jobForm button[type=submit]');
+    await expect(toast(page)).toHaveText('Bitte Unternehmen und Stellentitel ausfüllen.');
+    await expect(page.locator('.job-grid .job')).toHaveCount(6);
+  });
+
+  test('fit score accepts 0 to 10 in steps of 0.5', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    const score = page.locator('#jobForm [name=score]');
+    const results = {};
+    for (const value of ['11', '-1', '7.3', '10', '0']) {
+      await score.fill(value);
+      results[value] = await score.evaluate(el => el.checkValidity());
+    }
+    expect(results).toEqual({ 11: false, '-1': false, 7.3: false, 10: true, 0: true });
+  });
+
+  test('HTML in form fields is shown as text and javascript: links are dropped', async ({ page }) => {
+    await addOpportunity(page, {
+      company: '<img src=x onerror="window.__xss=1">', title: 'X'.repeat(160),
+      url: 'javascript:alert(1)', score: '5',
+    });
+    const card = jobCard(page, 'onerror');
+    await expect(card).toHaveCount(1);
+    await expect(card.locator('a')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('editing your own entry updates it in both languages', async ({ page }) => {
+    await addOpportunity(page, { company: 'SprachTest GmbH', title: 'Titel Alt' });
+    await jobCard(page, 'SprachTest GmbH').locator('[data-edit-job]').click();
+    await page.fill('#jobForm [name=title]', 'Titel Neu');
+    await page.click('#jobForm button[type=submit]');
+    await expect(jobCard(page, 'SprachTest GmbH').locator('h3')).toHaveText('Titel Neu');
+    await page.click('#langEN');
+    await expect(jobCard(page, 'SprachTest GmbH').locator('h3')).toHaveText('Titel Neu');
+  });
+
+  test('editing an example says that only the current language version changes', async ({ page }) => {
+    await page.click('#langEN');
+    await go(page, 'opportunities');
+    await jobCard(page, 'Verdant Energy Lab').locator('[data-edit-job]').click();
+    await expect(page.locator('#jobForm')).toContainText('Your changes apply to the English version only.');
+    await page.fill('#jobForm [name=location]', 'Remote only');
+    await page.click('#jobForm button[type=submit]');
+    await page.click('#langDE');
+    await expect(jobCard(page, 'Verdant Energy Lab')).toContainText('Potsdam · Hybrid');
+  });
+
+  test('delete asks first, and removes the entry from priorities too', async ({ page }) => {
+    await go(page, 'opportunities');
+    const card = jobCard(page, 'Northstar Systems');
+    await card.locator('[data-delete-job]').click();
+    await page.click('[data-cg="no"]');
+    await card.locator('[data-delete-job]').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.job-grid .job')).toHaveCount(6);
+    await card.locator('[data-delete-job]').click();
+    await page.click('[data-cg="yes"]');
+    await expect(page.locator('.job-grid .job')).toHaveCount(5);
+    await go(page, 'priorities');
+    await expect(page.locator('.priority')).toHaveCount(2);
+    await go(page, 'overview');
+    expect((await kpis(page)).slice(0, 2)).toEqual(['5', '2']);
+  });
+
+  test('filters and sorting', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.selectOption('#category', 'consulting');
+    await expect(page.locator('.job-grid .job')).toHaveCount(2);
+    await page.selectOption('#status', 'applied');
+    await expect(page.locator('.job-grid .job')).toHaveCount(1);
+    await page.click('#clearFilters');
+    await page.selectOption('#sort', 'company');
+    const names = await page.locator('.job-grid .company').allTextContents();
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+    await page.selectOption('#sort', 'score');
+    const scores = (await page.locator('.job-grid .score').allTextContents()).map(s => parseFloat(s));
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    await page.fill('#search', 'energie');
+    await page.press('#search', 'Enter');
+    await expect(page.locator('.job-grid .job')).toHaveCount(1);
+  });
+});
+
+test.describe('priorities, notes and compass', () => {
+  test('priorities can be added, reordered and removed, and the order is kept', async ({ page }) => {
+    await go(page, 'opportunities');
+    await jobCard(page, 'LearnSphere').locator('[data-priority]').click();
+    await expect(page.locator('#crumb')).toHaveText('Prioritäten');
+    await expect(page.locator('.priority')).toHaveCount(4);
+    await page.locator('[data-move="-1"]').last().click();
+    await expect(page.locator('.priority .company').nth(2)).toHaveText('LearnSphere Academy');
+    await expect(page.locator('[data-move="-1"]').first()).toBeDisabled();
+    await expect(page.locator('[data-move="1"]').last()).toBeDisabled();
+    await page.reload();
+    await go(page, 'priorities');
+    await expect(page.locator('.priority .company').nth(2)).toHaveText('LearnSphere Academy');
+    for (let i = 0; i < 4; i++) await page.locator('.priority [data-priority]').first().click();
+    await expect(page.locator('.empty')).toBeVisible();
+  });
+
+  test('mentoring notes are saved and shared between languages', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.fill('textarea[data-note=topics]', 'Gespeichertes Thema');
+    await page.click('#saveNotes');
+    await page.reload();
+    await go(page, 'mentoring');
+    await expect(page.locator('textarea[data-note=topics]')).toHaveValue('Gespeichertes Thema');
+    await page.click('#langEN');
+    await expect(page.locator('textarea[data-note=topics]')).toHaveValue('Gespeichertes Thema');
+  });
+
+  test('career compass text can be edited, and an empty text falls back to the default', async ({ page }) => {
+    await go(page, 'compass');
+    await page.locator('[data-edit-compass]').first().click();
+    await expect(page.locator('#compassInput')).toBeFocused();
+    await page.fill('#compassInput', 'Mein Rollenfeld');
+    await page.click('[data-save-compass]');
+    await page.reload();
+    await go(page, 'compass');
+    await expect(page.locator('.compass-item p').first()).toHaveText('Mein Rollenfeld');
+    await page.locator('[data-edit-compass]').first().click();
+    await page.fill('#compassInput', '   ');
+    await page.click('[data-save-compass]');
+    await expect(page.locator('.compass-item p').first()).toContainText('Angewandte KI');
+  });
+
+  test('the thought of the day rotates through four texts', async ({ page }) => {
+    const seen = [];
+    for (let i = 0; i < 5; i++) {
+      seen.push(await page.locator('.thought blockquote').textContent());
+      await page.click('#nextThought');
+    }
+    expect(new Set(seen).size).toBe(4);
+    expect(seen[4]).toBe(seen[0]);
+  });
+});
+
+test.describe('backup, import and reset', () => {
+  test('export contains all data and offers a download', async ({ page }) => {
+    await go(page, 'about');
+    await page.click('#exportData');
+    const data = JSON.parse(await page.locator('.cg-json').inputValue());
+    expect(Object.keys(data)).toEqual(expect.arrayContaining(['jobs', 'priorities', 'notes', 'events']));
+    expect(data.jobs).toHaveLength(6);
+    const download = page.waitForEvent('download');
+    await page.click('[data-cg="dl"]');
+    expect((await download).suggestedFilename()).toMatch(/^career-garden-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  });
+
+  test('importing a backup restores the data', async ({ page }) => {
+    const backup = await exportBackup(page);
+    await go(page, 'opportunities');
+    await page.locator('[data-delete-job]').first().click();
+    await page.click('[data-cg="yes"]');
+    await importBackup(page, backup);
+    await expect(toast(page)).toHaveText('Sicherung wurde erfolgreich importiert.');
+    await go(page, 'overview');
+    expect(await kpis(page)).toEqual(['6', '3', '3', '3']);
+  });
+
+  test('invalid, non-JSON and oversized files are rejected', async ({ page }) => {
+    for (const content of ['{"foo":1}', 'kein json', '{"jobs":[],"x":"' + 'a'.repeat(1024 * 1024 + 10) + '"}']) {
+      await importBackup(page, content, { confirm: false });
+      await expect(toast(page)).toHaveText('Diese Datei ist keine gültige Career-Garden-Sicherung.');
+    }
+    await go(page, 'overview');
+    expect(await kpis(page)).toEqual(['6', '3', '3', '3']);
+  });
+
+  test('values from an imported backup are never run as HTML', async ({ page }) => {
+    const backup = await exportBackup(page);
+    backup.jobs[0].score = '<img src=x onerror="window.__xss=1">';
+    backup.jobs[1].category = 'x"><img src=x onerror="window.__xss=2">';
+    backup.jobs.push({ id: 'bad"><img src=x onerror="window.__xss=3">', company: 'X', en: { title: 'x' }, de: { title: 'x' } });
+    await importBackup(page, backup);
+    await go(page, 'opportunities');
+    await go(page, 'priorities');
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+  });
+
+  test('stored data from older versions is cleaned up on load', async ({ page }) => {
+    const legacy = {
+      jobs: [
+        { id: 'custom-1700000000000-abcde', company: 'Alt GmbH', category: 'other', status: 'saved', score: 6, created: '2026-11-30',
+          en: { title: 'Alt Titel' }, de: { title: 'Alt Titel' } },
+        { id: 'bad"><img src=x onerror="window.__xss=1">', company: 'X', en: { title: 'x' }, de: { title: 'x' } },
+      ],
+      priorities: ['custom-1700000000000-abcde', 'missing'],
+      notes: { topics: 'a', insights: 'b', actions: 'c' },
+      events: [{ id: 'e1', date: 'not-a-date', status: 'registered', en: { name: 'n' }, de: { name: 'n' } }],
+      quoteIndex: -3,
+    };
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORAGE, JSON.stringify(legacy)]);
+    await page.reload();
+    expect(await kpis(page)).toEqual(['1', '1', '0', '0']);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    await go(page, 'opportunities');
+    await jobCard(page, 'Alt GmbH').locator('[data-edit-job]').click();
+    await page.fill('#jobForm [name=title]', 'Neu Titel');
+    await page.click('#jobForm button[type=submit]');
+    await page.click('#langEN');
+    await expect(jobCard(page, 'Alt GmbH').locator('h3')).toHaveText('Neu Titel');
+  });
+
+  test('reset restores the demo data', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.locator('[data-delete-job]').first().click();
+    await page.click('[data-cg="yes"]');
+    await go(page, 'about');
+    await page.click('#resetDemo');
+    await page.click('[data-cg="yes"]');
+    await go(page, 'overview');
+    expect(await kpis(page)).toEqual(['6', '3', '3', '3']);
+  });
+});
+
+test.describe('robustness and layout', () => {
+  test('keeps working with a warning when browser storage is blocked', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.reload();
+    await expect(toast(page)).toContainText('blockiert den Speicher');
+    await go(page, 'opportunities');
+    await expect(page.locator('.job-grid .job')).toHaveCount(6);
+  });
+
+  for (const [name, width, height] of [['mobile', 375, 812], ['tablet', 768, 1024], ['desktop', 1440, 900]]) {
+    test(`no horizontal scrolling on ${name} (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      for (const id of PAGES) {
+        await go(page, id);
+        if (id === 'opportunities') await page.click('#addJob');
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        expect(overflow, `page ${id}`).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
+  test('notifications appear at the top, clear of hosting badges in the bottom corner', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await go(page, 'mentoring');
+    await page.click('#saveNotes');
+    const box = await toast(page).boundingBox();
+    expect(box && box.y).toBeLessThan(100);
+  });
+});
+
+// Known issues from the pre-launch audit. They are listed here so the fix is easy to verify:
+// remove `.fixme` once the behaviour is implemented.
+test.describe('known issues', () => {
+  test.fixme('unsaved mentoring notes are kept when switching pages', async ({ page }) => {
+    await go(page, 'mentoring');
+    await page.fill('textarea[data-note=insights]', 'Ungespeicherte Erkenntnis');
+    await go(page, 'events');
+    await go(page, 'mentoring');
+    await expect(page.locator('textarea[data-note=insights]')).toHaveValue('Ungespeicherte Erkenntnis');
+  });
+
+  test.fixme('form input survives a language switch', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    await page.fill('#jobForm [name=company]', 'Halbfertig');
+    await page.click('#langEN');
+    await expect(page.locator('#jobForm [name=company]')).toHaveValue('Halbfertig');
+  });
+
+  test.fixme('keyboard focus stays inside the confirmation dialog', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.locator('[data-delete-job]').first().click();
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement.closest('#cgModal'))).toBe(true);
+    }
+  });
+
+  test.fixme('search filters while typing and also searches the location', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.locator('#search').pressSequentially('Hamburg');
+    await expect(page.locator('.job-grid .job')).toHaveCount(1);
+  });
+});
