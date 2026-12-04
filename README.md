@@ -90,8 +90,7 @@ a team workspace or your own database, feel free to contact me on
 
 ## Make it your own
 
-Career Garden is meant to be adapted for personal and noncommercial use (see [License](#license)).
-Everything lives in `index.html`, so you can change it with any text editor or with an AI assistant.
+Career Garden is meant to be adapted. Everything lives in `index.html`, so you can change it with any text editor or with an AI assistant.
 
 **What you can change**
 
@@ -160,9 +159,5 @@ Open `index.html` in any modern browser. That's it.
 
 ## License
 
-Career Garden is free for personal use and other noncommercial purposes under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). You may use it, adapt it and share your
-changes, as long as it is not for commercial purposes.
-
-For commercial use, for example in a paid product, a paid service or a company tool, please
-contact me on [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/) for permission.
+Free for personal use. Commercial use requires permission.
+[PolyForm Noncommercial License 1.0.0](LICENSE)
