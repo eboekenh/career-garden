@@ -8,7 +8,8 @@ Collect opportunities, set priorities, keep mentoring insights and plan your nex
 ![HTML](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![No dependencies](https://img.shields.io/badge/dependencies-none-26715f)
+![No runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-none-26715f)
+[![Tests](https://github.com/eboekenh/career-garden/actions/workflows/tests.yml/badge.svg)](https://github.com/eboekenh/career-garden/actions/workflows/tests.yml)
 ![Languages](https://img.shields.io/badge/UI-EN%20%7C%20DE-7d4568)
 ![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-a96e27)
 
@@ -120,6 +121,7 @@ Career Garden is meant to be adapted. Everything lives in `index.html`, so you c
 
 - One self-contained `index.html` file: HTML, CSS and vanilla JavaScript.
 - No framework, no build step, no external requests.
+- End-to-end tests with [Playwright](https://playwright.dev), run on every push with GitHub Actions. Node.js is only needed for the tests, not for the app.
 - Works when embedded in a sandboxed iframe (for example Google Sites): confirmations use an in-page dialog, the JSON export has a copy fallback, and the app still runs when browser storage is blocked.
 
 ## Deploy
@@ -145,12 +147,36 @@ Career Garden is meant to be adapted. Everything lives in `index.html`, so you c
 
 Open `index.html` in any modern browser. That's it.
 
+## Tests
+
+The tests open the app in a real browser and use it like a visitor: they add, edit and delete
+opportunities, switch languages, reorder priorities, save notes, export and import backups and
+check the layout on mobile, tablet and desktop. Each test starts with a fresh browser profile,
+so it always begins with the synthetic demo data.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+They also cover the fixes from a pre-launch audit: editing in both languages, safe handling of
+imported backups and notifications that stay clear of hosting badges. Known issues that are not
+fixed yet are kept as `test.fixme` in `tests/app.spec.js`, so each fix can be checked by removing
+the `.fixme`.
+
 ## Project structure
 
 ```
 .
 ├── index.html          # the complete app
 ├── netlify.toml        # Netlify settings (publish directory, security headers)
+├── tests/
+│   └── app.spec.js     # end-to-end tests (Playwright)
+├── playwright.config.js
+├── package.json        # test tooling only
+├── .github/workflows/
+│   └── tests.yml       # runs the tests on every push
 ├── docs/
 │   ├── screenshots/    # images used in this README
 │   └── social-preview.png
