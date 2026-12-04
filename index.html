@@ -464,6 +464,7 @@
   document.getElementById('langDE').onclick=()=>{lang='de';compassEditor=null;store.set('career-garden-language',lang);render()};
   render();
   if(!store.persistent)setTimeout(()=>notify(t('storageWarn')),600);
+  window.addEventListener('storage',event=>{if(event.key===STORAGE||event.key===null){clearTimeout(wirePage.noteTimer);state=load();render()}else if(event.key==='career-garden-language'&&(event.newValue==='en'||event.newValue==='de')&&event.newValue!==lang){lang=event.newValue;render()}});
   </script>
 <div id="cgModal" class="cg-modal hidden" role="dialog" aria-modal="true"><div class="cg-box"></div></div>
 </body>

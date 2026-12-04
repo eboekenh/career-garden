@@ -747,6 +747,25 @@ test.describe('backup completeness', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
+  test('two open tabs stay in sync, so neither exports or saves outdated data', async ({ page, context }) => {
+    const other = await context.newPage();
+    await other.goto('/');
+    await go(page, 'priorities');
+    while (await page.locator('.priority [data-priority]').count()) await page.locator('.priority [data-priority]').first().click();
+    await go(page, 'opportunities');
+    await jobCard(page, 'LearnSphere').locator('[data-priority]').click();
+    await expect(other.locator('.stat strong').nth(1)).toHaveText('1');
+    expect((await exportBackup(other)).priorities).toEqual(['learnsphere']);
+    await go(other, 'overview');
+    await other.click('#nextThought');
+    const stored = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).priorities, STORAGE);
+    expect(stored).toEqual(['learnsphere']);
+    await go(page, 'priorities');
+    await expect(page.locator('.priority .company')).toHaveText(['LearnSphere Academy']);
+    await other.click('#langEN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
   test('before importing, the dialog shows the date and content of the backup', async ({ page }) => {
     await changeEverything(page);
     const backup = await exportBackup(page);
