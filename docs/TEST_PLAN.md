@@ -14,21 +14,25 @@ npm test
 
 [Playwright suite](../tests/app.spec.js) runs through [GitHub Actions](https://github.com/eboekenh/career-garden/actions/workflows/tests.yml) on main pushes and pull requests. CI uses Node 22 and Chromium. Tests cover opportunity CRUD/validation/search, KPI counts, priorities, mentoring, event archive/restore, compass, language, export/import/reset, older backups, unsafe content, blocked storage, responsive layout and keyboard/dialog behavior. Axe checks WCAG 2 A/AA rules on main pages; this does not certify full accessibility. See [PRODUCT.md](PRODUCT.md) for AC traceability.
 
-## Manual release smoke checklist
+## Current execution evidence
+
+See [TEST_EXECUTION.md](TEST_EXECUTION.md) for dated results, including the latest verified local CI and hosted smoke execution. The checklist below is a reusable template, not the current release status.
+
+## Manual release smoke checklist (template)
 
 Run on both hosted URLs in fresh disposable profiles or isolated contexts. Record browser, viewport, date, commit, expected/actual and evidence. Do not mark PASS until executed.
 
-| ID | Scenario | Expected | Status for next release |
+| ID | Scenario | Expected | Status (blank template) |
 | --- | --- | --- | --- |
-| M01 | Open overview, navigate all seven sections in DE/EN | Pages render, labels switch, no uncaught errors | NOT TESTED |
-| M02 | Create synthetic opportunity, shortlist, reorder, edit next step, reload | Entry, priority and values persist; active KPI matches statuses | NOT TESTED |
-| M03 | Create two dated conversations and different notes; reload | Notes remain independent; date sorting correct | NOT TESTED |
-| M04 | Create event, archive and restore | Correct list membership and persistence | NOT TESTED |
-| M05 | Export source and destination, import valid backup, cancel first then confirm | Warning before change; cancel unchanged; confirm replaces; old destination-only entries absent; invalid file rejected | NOT TESTED |
-| M06 | Open GitHub Pages and Netlify separately; create synthetic marker on one | No automatic sync; explicit backup transfer works | NOT TESTED |
-| M07 | Mobile 375 px, tablet 768 px, desktop 1440 px, short desktop | No page-level horizontal overflow; controls and sidebar accessible; hosting badge does not cover controls | NOT TESTED |
-| M08 | Keyboard Tab/Shift+Tab, Enter, Escape in forms/dialogs | Visible focus, meaningful labels, dialog focus containment and return | NOT TESTED |
-| M09 | Compare deployed revision and served HTML with main | Intended revision matches each host, or discrepancy documented | NOT TESTED |
+| M01 | Open overview, navigate all seven sections in DE/EN | Pages render, labels switch, no uncaught errors | — |
+| M02 | Create synthetic opportunity, shortlist, reorder, edit next step, reload | Entry, priority and values persist; active KPI matches statuses | — |
+| M03 | Create two dated conversations and different notes; reload | Notes remain independent; date sorting correct | — |
+| M04 | Create event, archive and restore | Correct list membership and persistence | — |
+| M05 | Export source and destination, import valid backup, cancel first then confirm | Warning before change; cancel unchanged; confirm replaces; old destination-only entries absent; invalid file rejected | — |
+| M06 | Open GitHub Pages and Netlify separately; create synthetic marker on one | No automatic sync; explicit backup transfer works | — |
+| M07 | Mobile 375 px, tablet 768 px, desktop 1440 px, short desktop | No page-level horizontal overflow; controls and sidebar accessible; hosting badge does not cover controls | — |
+| M08 | Keyboard Tab/Shift+Tab, Enter, Escape in forms/dialogs | Visible focus, meaningful labels, dialog focus containment and return | — |
+| M09 | Compare deployed revision and served HTML with main | Intended revision matches each host, or discrepancy documented | — |
 
 ## Release gate
 
