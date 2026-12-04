@@ -73,9 +73,12 @@ Possible options:
 - [Supabase](https://supabase.com): Postgres database with authentication, EU regions available
 - [Firebase](https://firebase.google.com): Google's backend with Firestore and authentication
 - [PocketBase](https://pocketbase.io): open source backend in a single file, self-hosted
+- AI assistants such as [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai): give them
+  this repository or `index.html` and ask them to connect the app to their built-in storage.
+  Your data then stays in your own ChatGPT or Claude account. This is how I run my own version.
 
-With your own database, you are the one who controls the data, and the GDPR duties stay with
-you or your organization.
+With your own database or account, you are the one who controls the data, and the GDPR duties
+stay with you or your organization. Please check the terms of the service you choose.
 
 **Need help?**
 If you or your organization would like to adapt Career Garden, for example with accounts,
