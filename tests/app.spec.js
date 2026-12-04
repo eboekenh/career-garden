@@ -56,6 +56,20 @@ test.describe('start and navigation', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the synthetic data notice sits at the bottom of every page, above the footer', async ({ page }) => {
+    for (const id of PAGES) {
+      await go(page, id);
+      const order = await page.evaluate(() => {
+        const root = document.getElementById('root').getBoundingClientRect();
+        const banner = document.getElementById('banner').getBoundingClientRect();
+        const footer = document.getElementById('footer').getBoundingClientRect();
+        return { afterContent: banner.top >= root.bottom, beforeFooter: banner.bottom <= footer.top };
+      });
+      expect(order, `page ${id}`).toEqual({ afterContent: true, beforeFooter: true });
+    }
+    await expect(page.locator('#banner')).toContainText('synthetische Daten');
+  });
+
   test('every menu item opens its page and marks itself active', async ({ page }) => {
     for (const id of PAGES) {
       await go(page, id);
