@@ -345,6 +345,22 @@ test.describe('robustness and layout', () => {
     });
   }
 
+  for (const [width, height] of [[1280, 620], [900, 560], [1440, 900]]) {
+    test(`sidebar note is never cut off (${width}x${height})`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const cut = await page.evaluate(() => {
+        const note = document.querySelector('.side-note').getBoundingClientRect();
+        const text = document.querySelector('#sideText').getBoundingClientRect();
+        return text.bottom - note.bottom;
+      });
+      expect(cut).toBeLessThan(0);
+      const sidebar = page.locator('.sidebar');
+      await sidebar.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      const foot = await page.locator('#sideFoot').boundingBox();
+      expect(foot.y + foot.height).toBeLessThanOrEqual(height);
+    });
+  }
+
   test('notifications appear at the top, clear of hosting badges in the bottom corner', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await go(page, 'mentoring');
