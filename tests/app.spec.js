@@ -2,6 +2,7 @@
 // End-to-end tests for Career Garden. They run against index.html in a fresh browser
 // profile per test, so every test starts with the synthetic demo data.
 const { test, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
 
 const STORAGE = 'career-garden-demo-v1';
 const PAGES = ['about', 'overview', 'opportunities', 'priorities', 'mentoring', 'events', 'compass'];
@@ -353,37 +354,71 @@ test.describe('robustness and layout', () => {
   });
 });
 
-// Known issues from the pre-launch audit. They are listed here so the fix is easy to verify:
-// remove `.fixme` once the behaviour is implemented.
-test.describe('known issues', () => {
-  test.fixme('unsaved mentoring notes are kept when switching pages', async ({ page }) => {
+// Fixes from the pre-launch audit (BUG-04 to BUG-08).
+test.describe('audit fixes', () => {
+  test('mentoring notes are kept without pressing save, also after a reload', async ({ page }) => {
     await go(page, 'mentoring');
     await page.fill('textarea[data-note=insights]', 'Ungespeicherte Erkenntnis');
     await go(page, 'events');
     await go(page, 'mentoring');
     await expect(page.locator('textarea[data-note=insights]')).toHaveValue('Ungespeicherte Erkenntnis');
+    await page.waitForTimeout(600);
+    await page.reload();
+    await go(page, 'mentoring');
+    await expect(page.locator('textarea[data-note=insights]')).toHaveValue('Ungespeicherte Erkenntnis');
   });
 
-  test.fixme('form input survives a language switch', async ({ page }) => {
+  test('form input survives a language switch and a search', async ({ page }) => {
     await go(page, 'opportunities');
     await page.click('#addJob');
     await page.fill('#jobForm [name=company]', 'Halbfertig');
+    await page.selectOption('#jobForm [name=status]', 'interview');
     await page.click('#langEN');
     await expect(page.locator('#jobForm [name=company]')).toHaveValue('Halbfertig');
+    await expect(page.locator('#jobForm [name=status]')).toHaveValue('interview');
+    await page.fill('#search', 'energy');
+    await expect(page.locator('#jobForm [name=company]')).toHaveValue('Halbfertig');
+    await page.click('#cancelJob');
+    await page.click('#addJob');
+    await expect(page.locator('#jobForm [name=company]')).toHaveValue('');
   });
 
-  test.fixme('keyboard focus stays inside the confirmation dialog', async ({ page }) => {
+  test('keyboard focus stays inside the dialog and returns afterwards', async ({ page }) => {
     await go(page, 'opportunities');
-    await page.locator('[data-delete-job]').first().click();
-    for (let i = 0; i < 4; i++) {
+    const trigger = page.locator('[data-delete-job]').first();
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#cgModal')).toHaveAttribute('aria-labelledby', 'cgTitle');
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => !!document.activeElement.closest('#cgModal'))).toBe(true);
     }
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
   });
 
-  test.fixme('search filters while typing and also searches the location', async ({ page }) => {
+  test('search filters while typing, searches the location and explains an empty result', async ({ page }) => {
     await go(page, 'opportunities');
     await page.locator('#search').pressSequentially('Hamburg');
     await expect(page.locator('.job-grid .job')).toHaveCount(1);
+    await expect(page.locator('#search')).toBeFocused();
+    await expect(page.locator('#search')).toHaveValue('Hamburg');
+    await page.fill('#search', 'zzzz');
+    await expect(page.locator('.empty')).toHaveText('Keine Chancen passen zu Suche und Filtern.');
   });
+
+  test('language buttons and menu expose their state to assistive technology', async ({ page }) => {
+    await expect(page.locator('#langDE')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#langEN')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#nav [aria-current="page"]')).toHaveAttribute('data-page', 'overview');
+  });
+
+  for (const id of ['overview', 'opportunities', 'mentoring', 'compass', 'about']) {
+    test(`no WCAG 2 A/AA violations on ${id}`, async ({ page }) => {
+      await go(page, id);
+      if (id === 'opportunities') await page.click('#addJob');
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+    });
+  }
 });
