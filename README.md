@@ -58,7 +58,7 @@ Everything you enter is saved in your own browser (`localStorage`). There is no 
 
 - Use **Export JSON backup** (on the "About the demo" page) to save your data as a file.
 - Use **Import JSON backup** to load it again, for example on another device or browser.
-- All companies, roles, people and notes in the demo are fictional.
+- All companies, roles, people and notes in the demo are synthetic data.
 
 ### 2. For personal use: connect your own storage
 If you want to keep your progress in an account and use it on several devices, connect the app
