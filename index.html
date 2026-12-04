@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f2ec">
+  <meta name="description" content="Career Garden is a bilingual career-orientation and job-search workspace for opportunities, priorities, mentoring insights, events and next actions.">
+  <title>Career Garden · Karrieregarten</title>
+  <style>
+    :root {
+      --ink:#302b41; --muted:#746d7e; --cream:#f8f4ee; --paper:#fffefd;
+      --rose:#f7dcd8; --peach:#f9dfc8; --lav:#e9e1f7; --mint:#deefe6;
+      --line:#e9e2df; --berry:#7d4568; --teal:#26715f; --gold:#a96e27;
+      --shadow:0 12px 32px rgba(55,43,66,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b98fd0;outline-offset:2px}
+    .app{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}
+    .sidebar{position:sticky;top:0;height:100vh;padding:24px 18px;display:flex;flex-direction:column;background:#efe8e5;border-right:1px solid #e5dcda}
+    .logo{display:flex;align-items:center;gap:12px;padding:8px 8px 24px}
+    .mark{width:48px;height:48px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#e1bfda,#f8d5a8);font-size:25px;box-shadow:0 7px 17px #9b557233}
+    .logo strong{font:700 20px/1.05 Georgia,serif;letter-spacing:-.3px}
+    .logo small{display:block;color:#826f79;font-size:12px;margin-top:3px}
+    .nav{display:grid;gap:6px}
+    .nav button{border:0;background:transparent;color:#5e5868;font-weight:650;text-align:left;border-radius:13px;padding:11px 12px;display:flex;gap:10px;align-items:center}
+    .nav button:hover{background:#fff8f7}
+    .nav button.active{background:#fff;color:#6d3154;box-shadow:0 4px 15px #67556610}
+    .nav .icon{font-size:19px}
+    .side-note{margin:auto 4px 14px;padding:18px 15px;border-radius:20px;background:linear-gradient(150deg,#f9d5c6,#ece0f3);position:relative;overflow:hidden}
+    .side-note:after{content:"✿";position:absolute;right:-13px;bottom:-37px;font-size:108px;color:#ffffff66}
+    .side-note strong,.side-note p{position:relative;z-index:1}
+    .side-note strong{font:700 18px Georgia,serif}
+    .side-note p{font-size:13px;margin:8px 0 0;max-width:170px}
+    .side-foot{font-size:12px;color:#817981;padding:0 9px}
+    main{max-width:1450px;width:100%;margin:auto;padding:26px clamp(16px,3.8vw,56px) 72px;min-width:0}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .crumb{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#93677f}
+    .top-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .demo-badge{border:1px solid #dccfd7;background:#fff;padding:7px 11px;border-radius:30px;color:#6e6170;font-size:12px;font-weight:700}
+    .language{border:1px solid #ddcfd8;background:#fff;border-radius:30px;padding:4px;display:flex}
+    .language button{border:0;background:none;border-radius:22px;padding:5px 11px;color:#746876;font-weight:750;font-size:12px}
+    .language button.selected{background:#7d4c6a;color:#fff}
+    .banner{padding:12px 16px;border:1px solid #ead8aa;background:#fff8df;border-radius:14px;color:#795d2f;font-size:13px;margin-bottom:18px}
+    .hero{min-height:275px;border-radius:28px;padding:34px clamp(22px,4vw,52px);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(114deg,#f7d3ce 0%,#f8e3cc 45%,#e8e0f5 100%)}
+    .hero:before{content:"";position:absolute;width:450px;height:450px;border:1px solid #ffffffaa;border-radius:50%;right:-120px;top:-85px;box-shadow:0 0 0 38px #ffffff25,0 0 0 76px #ffffff1e}
+    .hero-copy{position:relative;z-index:2;max-width:700px}
+    .eyebrow{font-size:12px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;color:#855575}
+    h1,h2,h3,p{overflow-wrap:anywhere}
+    .hero h1{font:500 clamp(32px,4vw,51px)/1.08 Georgia,serif;letter-spacing:-.035em;margin:10px 0 16px}
+    .hero p{max-width:640px;margin:0;color:#685361;font-size:16px}
+    .hero-art{position:relative;z-index:1;flex:none;font-size:130px;filter:drop-shadow(0 10px 16px #9e758d4d);transform:rotate(7deg)}
+    .actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .hero .actions{margin-top:22px}
+    .btn{border:1px solid #ddd4da;border-radius:11px;background:#fff;color:#493e50;padding:9px 13px;font-size:13px;font-weight:760;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;min-height:40px}
+    .btn:hover{background:#fff8fb;transform:translateY(-1px)}
+    .btn.primary{background:#7e4569;border-color:#7e4569;color:#fff}
+    .btn.primary:hover{background:#693653}
+    .btn.soft{background:#f9e8ee;border-color:#efd9e2;color:#7e3e5e}
+    .btn.mint{background:#e8f4ed;border-color:#cfe6da;color:#286b56}
+    .btn.small{font-size:12px;min-height:32px;padding:6px 9px}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:28px 0 13px}
+    .section-head h2{font:500 27px Georgia,serif;margin:0}
+    .section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .grid{display:grid;gap:14px}
+    .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{background:var(--paper);border:1px solid #eee6e4;border-radius:19px;padding:21px;box-shadow:var(--shadow)}
+    .stat{min-height:125px;position:relative;overflow:hidden}
+    .stat strong{display:block;font:500 37px Georgia,serif;line-height:1.05;margin:8px 0}
+    .stat span{font-size:13px;color:#675e6b;font-weight:680}
+    .stat .blob{position:absolute;right:13px;top:11px;font-size:23px}
+    .stat.rose{background:#fff0ed}.stat.mint{background:#eaf5ee}.stat.lav{background:#f0eafa}.stat.gold{background:#fff3dd}
+    .problem{margin-top:15px;background:#fff;border:1px solid #ede5e3;border-radius:20px;padding:24px;display:grid;grid-template-columns:1.05fr 1.4fr;gap:24px;align-items:center}
+    .problem h2{font:500 28px Georgia,serif;margin:6px 0 10px}
+    .problem p{color:var(--muted);margin:0}
+    .thought{margin-top:15px;border-radius:20px;padding:24px 26px;background:#f3e7f3;position:relative;overflow:hidden}
+    .thought:before{content:"“";position:absolute;right:18px;top:-20px;font:95px Georgia,serif;color:#d4b5d2;opacity:.65}
+    .thought blockquote{font:italic 21px/1.4 Georgia,serif;margin:7px 0 0;max-width:780px;position:relative;z-index:1}
+    .thought-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+    .problem-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .point{padding:14px;border-radius:14px;background:#faf6f7;font-size:13px;color:#605767}
+    .point strong{display:block;color:#473d4b;margin-bottom:3px}
+    .toolbar{background:#fff;border:1px solid #ece4e3;border-radius:16px;padding:12px;display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+    .toolbar label{font-size:12px;display:grid;gap:5px;color:#756a78;font-weight:750;min-width:145px}
+    .toolbar .search{flex:1;min-width:210px}
+    input,select,textarea{width:100%;border:1px solid #e2d9de;border-radius:10px;background:#fff;padding:9px 11px;color:var(--ink)}
+    .toolbar input,.toolbar select{min-height:41px}
+    .job-editor{margin-top:14px;background:linear-gradient(145deg,#fffefd,#fbf3f8)}
+    .editor-head{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+    .editor-head h3{font:600 22px Georgia,serif;margin:0}
+    .editor-head p{font-size:12px;color:var(--muted);margin:5px 0 0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    .form-field{display:grid;gap:6px;color:#675d6d;font-size:12px;font-weight:750}
+    .form-field.full{grid-column:1/-1}
+    .form-field textarea{min-height:82px;resize:vertical}
+    .job-editor .actions{margin-top:16px}
+    .job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .job{display:flex;flex-direction:column;gap:11px}
+    .job-head{display:flex;justify-content:space-between;align-items:start;gap:10px}
+    .company{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#896d7a;font-weight:850}
+    .job h3{font:600 20px/1.22 Georgia,serif;margin:4px 0 0}
+    .score{min-width:56px;padding:7px 8px;text-align:center;border-radius:13px;background:#f8ebdc;font:500 23px Georgia,serif}
+    .score small{font:10px Arial,sans-serif;color:#8f673d}
+    .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .pill{display:inline-flex;padding:5px 9px;border-radius:24px;background:#f0ebf0;color:#6c586e;font-size:11px;font-weight:760}
+    .pill.engineering{background:#e7f0f9;color:#3e6682}.pill.training{background:#f9e5ef;color:#94486f}.pill.internship{background:#fff0d6;color:#885c20}.pill.applied{background:#e4f2e8;color:#2d7358}.pill.interview{background:#e4ebfa;color:#4d68a2}
+    .job p{font-size:13px;color:#625968;margin:0}
+    .detail{padding:10px 12px;border-radius:11px;background:#faf5f9;font-size:12px;color:#67546b}
+    .job-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+    .priority-list{display:grid;gap:11px}
+    .priority{background:#fff;border:1px solid #e9dfe3;border-radius:16px;padding:15px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+    .rank{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#eaddec;color:#70486e;font:500 21px Georgia,serif;flex:none}
+    .priority h3{font:600 18px Georgia,serif;margin:0}.priority p{font-size:12px;color:var(--muted);margin:3px 0 0}
+    .priority .actions{margin-left:auto}
+    .empty{text-align:center;border:1px dashed #d7cad5;border-radius:19px;background:#fffcfd;padding:36px;color:#6d6271}
+    .mentor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .mentor-grid h3{font:600 18px Georgia,serif;margin:0 0 8px}
+    .mentor-grid textarea{min-height:155px;resize:vertical}
+    .event-list{display:grid;gap:10px}
+    .event{display:flex;gap:14px;align-items:start;padding:17px;background:#fff;border:1px solid #ede5e4;border-radius:16px}
+    .date{min-width:68px;text-align:center;padding:8px;border-radius:12px;background:#f2e5ed}
+    .date strong{display:block;font:500 25px Georgia,serif}.date span{font-size:10px;text-transform:uppercase;color:#805979}
+    .event h3{font:600 18px Georgia,serif;margin:1px 0 5px}.event p{font-size:13px;color:var(--muted);margin:0 0 7px}
+    .compass-item{display:flex;gap:11px;align-items:start;padding:15px;border-radius:14px;background:#fff}
+    .compass-item .icon{font-size:24px}.compass-item strong{display:block}.compass-item p{font-size:13px;color:var(--muted);margin:3px 0 0}
+    .compass-body{min-width:0;width:100%}
+    .compass-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .icon-button{width:32px;height:32px;border:1px solid #e3d9df;border-radius:10px;background:#fff;color:#70486e;display:grid;place-items:center;flex:none;font-size:15px}
+    .icon-button:hover{background:#fbf0f6}
+    .compass-edit{display:grid;gap:9px;margin-top:8px}
+    .compass-edit textarea{min-height:88px;resize:vertical}
+    .about-lead{font:500 25px/1.3 Georgia,serif;margin:0}
+    .steps{counter-reset:step;display:grid;gap:10px;margin-top:15px}
+    .step{counter-increment:step;display:flex;gap:11px;align-items:start}
+    .step:before{content:counter(step);width:29px;height:29px;border-radius:9px;background:#e9ddec;color:#70486e;display:grid;place-items:center;font-weight:800;flex:none}
+    .notice{border-left:3px solid #aa7898;background:#fbf3fa;border-radius:11px;padding:13px 15px;font-size:13px;color:#675568}
+    footer{text-align:center;color:#817681;font-size:12px;margin-top:30px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:50;background:#40334a;color:#fff;padding:11px 16px;border-radius:13px;box-shadow:0 10px 30px #3334;font-size:13px}
+    .hidden{display:none!important}
+    @media(max-width:1050px){.app{grid-template-columns:205px minmax(0,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.job-grid{grid-template-columns:1fr}.hero-art{font-size:95px}.problem{grid-template-columns:1fr}.mentor-grid{grid-template-columns:1fr}}
+    @media(max-width:740px){.app{display:block}.sidebar{height:auto;position:sticky;z-index:20;padding:8px 10px;display:block}.logo,.side-note,.side-foot{display:none}.nav{display:flex;overflow-x:auto;gap:3px}.nav button{flex:none;padding:8px 9px;font-size:11px}.nav .icon{font-size:16px}main{padding:15px 13px 60px}.hero{padding:25px 21px;min-height:250px}.hero-art{position:absolute;right:-14px;bottom:-24px;opacity:.35}.hero-copy{max-width:95%}.hero h1{font-size:34px}.two,.three,.problem-points,.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.priority{align-items:flex-start;flex-wrap:wrap}.priority .actions{margin-left:49px}.demo-badge{display:none}}
+
+    .cg-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(48,43,65,.35)}
+    .cg-box{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+    .cg-box h3{margin:0 0 6px}.cg-msg{margin:0 0 16px;font-size:17px}.cg-help{margin:0 0 12px;color:var(--muted)}
+    .cg-json{width:100%;min-height:220px;font:12px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--cream);resize:vertical}
+    .cg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><div class="mark">🌷</div><div><strong>Career Garden</strong><small>Karrieregarten</small></div></div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-note"><strong id="sideTitle"></strong><p id="sideText"></p></div>
+      <div class="side-foot" id="sideFoot"></div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="crumb" id="crumb"></div>
+        <div class="top-actions">
+          <span class="demo-badge" id="demoBadge"></span>
+          <div class="language" aria-label="Language / Sprache">
+            <button type="button" id="langEN">EN</button><button type="button" id="langDE">DE</button>
+          </div>
+        </div>
+      </header>
+      <div class="banner" id="banner"></div>
+      <div id="root"></div>
+      <footer id="footer"></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script>
+  'use strict';
+  const COPY={
+    en:{
+      demoBadge:'Interactive demo · Synthetic data',banner:'Demo environment: every company, role, person and note shown here is fictional. Your changes stay in this browser.',
+      navOverview:'Overview',navOpportunities:'Opportunities',navPriorities:'Priorities',navMentoring:'Mentoring',navEvents:'Events',navCompass:'Career compass',navAbout:'About the demo',
+      sideTitle:'Your path, your pace.',sideText:'Sometimes one small step is enough. 🌿',sideFoot:'Your job search is not a race.',
+      heroKicker:'HELLO, NEW POSSIBILITIES',heroTitle:'I’m finding a place that fits me.',heroText:'Job search is not only about being chosen. Here I gather possibilities, thoughts and progress.',explore:'Explore the demo',seeWhy:'See the problem it solves',thoughtTitle:'A THOUGHT FOR TODAY',anotherThought:'Another thought',
+      total:'Opportunities',shortlisted:'Priorities',active:'Active applications',events:'Events',problemKicker:'THE PROBLEM',problemTitle:'Career decisions live in too many places.',problemText:'Professionals often collect roles, notes, feedback and events across spreadsheets, bookmarks, messages and documents. The result is activity without a clear overview.',
+      p1t:'Scattered opportunities',p1:'Saved roles and application stages are difficult to compare.',p2t:'Unclear priorities',p2:'Fit, risks and next actions are rarely visible together.',p3t:'Lost insights',p3:'Mentoring feedback and reflection do not flow into decisions.',p4t:'Fragmented learning',p4:'Events and development activities sit outside the career plan.',
+      recent:'Recent opportunities',recentSub:'Fictional examples show how roles can be assessed, compared and tracked.',viewAll:'View all',
+      opportunities:'Opportunity workspace',oppSub:'Search, filter and compare possible directions—not only submitted applications.',search:'Search company or role',category:'Category',status:'Status',all:'All',sort:'Sort',fitScore:'Fit score',newest:'Newest',company:'Company',reset:'Reset filters',result:'results',
+      newOpportunity:'Add opportunity',editOpportunity:'Edit opportunity',jobTitle:'Role title',location:'Location',jobUrl:'Job link (optional)',saveOpportunity:'Save opportunity',cancel:'Cancel',edit:'Edit',delete:'Delete',visitPosting:'Open job link',formHelp:'Entries are stored locally in this browser.',opportunitySaved:'Opportunity saved in this browser.',opportunityDeleted:'Opportunity deleted.',deleteOpportunityConfirm:'Delete this opportunity?',requiredFields:'Please fill in the company and role title.',
+      catEngineering:'Engineering & analytics',catTraining:'Learning & enablement',catConsulting:'Consulting & transformation',catOther:'Other',
+      statusSaved:'Saved',statusConsidering:'Considering',statusPreparing:'Preparing',statusApplied:'Applied',statusInterview:'Interview',statusOffer:'Offer',statusRejected:'Rejected',
+      fit:'Why it fits',watch:'Questions to explore',next:'Next action',addPriority:'Add to priorities',removePriority:'Remove priority',priorityAdded:'Added to the priority board.',priorityRemoved:'Removed from the priority board.',
+      priorities:'Priority board',prioritySub:'A deliberate ranking turns a long list into a manageable decision.',moveUp:'Move up',moveDown:'Move down',emptyPriority:'No priorities yet. Add opportunities from the workspace.',
+      mentoring:'Mentoring workspace',mentorSub:'Connect conversations to decisions and concrete next steps.',topics:'Topics to discuss',insights:'Key insights',actions:'Next actions',saveNotes:'Save notes locally',notesSaved:'Notes saved in this browser.',
+      eventsTitle:'Learning & networking events',eventsSub:'Keep professional development connected to the broader career direction.',interesting:'Interesting',registered:'Registered',attended:'Attended',
+      compass:'Career compass',compassSub:'Define what “a good fit” means before comparing job titles.',roleThemes:'Role themes',roleThemesText:'Applied AI, analytics translation, digital transformation and process optimization.',strengths:'Strengths',strengthsText:'Systems thinking, structured problem solving, technical communication and cross-functional collaboration.',conditions:'Working conditions',conditionsText:'Supportive culture, realistic timelines, autonomy, hybrid work and meaningful outcomes.',boundaries:'Boundaries',boundariesText:'Avoid unclear ownership, permanent urgency, purely repetitive work and unsustainable workloads.',editCompass:'Edit text',saveText:'Save text',compassTextSaved:'Career compass text saved in this browser.',
+      about:'About Career Garden',aboutSub:'A bilingual concept for a recurring professional challenge.',aboutLead:'I noticed a recurring problem among many professionals: career orientation and job-search information is often scattered across different tools.',aboutBody:'Career Garden is a workspace I created to use myself and to make available to others. It connects exploration, decision-making and follow-through instead of treating job search as a list of applications.',
+      how:'How the workflow helps',step1:'Collect opportunities and possible career directions.',step2:'Assess fit, questions and risks in one view.',step3:'Turn mentoring insights into concrete next actions.',step4:'Connect events and learning activities to the career plan.',
+      privacy:'Demo, privacy & portability',privacyText:'This public demo uses synthetic data only. Changes are saved locally in the visitor’s browser and are not shared with the creator. A complete JSON backup can be exported and imported on another device—no account or database is required.',adapt:'Want to adapt the workflow?',adaptText:'The demo shows the concept and interaction. People or organizations interested in adapting the workflow further are welcome to contact me on LinkedIn.',resetDemo:'Reset demo data',resetConfirm:'Reset all local demo changes?',resetDone:'Demo data restored.',export:'Export JSON backup',import:'Import JSON backup',importConfirm:'Importing this backup will replace the current data in this browser. Continue?',importSuccess:'Backup imported successfully.',importInvalid:'This file is not a valid Career Garden backup.',footer:'🌷 Your job search is not a race. All demo content is synthetic.'
+    },
+    de:{
+      demoBadge:'Interaktive Demo · Synthetische Daten',banner:'Demo-Umgebung: Alle gezeigten Unternehmen, Stellen, Personen und Notizen sind frei erfunden. Änderungen bleiben in diesem Browser.',
+      navOverview:'Übersicht',navOpportunities:'Chancen',navPriorities:'Prioritäten',navMentoring:'Mentoring',navEvents:'Veranstaltungen',navCompass:'Karrierekompass',navAbout:'Über die Demo',
+      sideTitle:'Dein Weg, dein Tempo.',sideText:'Manchmal reicht schon ein kleiner Schritt. 🌿',sideFoot:'Deine Jobsuche ist kein Wettrennen.',
+      heroKicker:'HALLO, NEUE MÖGLICHKEITEN',heroTitle:'Ich finde einen Ort, der zu mir passt.',heroText:'Bei der Jobsuche geht es nicht nur darum, ausgewählt zu werden. Hier sammle ich Möglichkeiten, Gedanken und Fortschritte.',explore:'Demo entdecken',seeWhy:'Welches Problem wird gelöst?',thoughtTitle:'EIN GEDANKE FÜR HEUTE',anotherThought:'Noch ein Gedanke',
+      total:'Chancen',shortlisted:'Prioritäten',active:'Aktive Bewerbungen',events:'Veranstaltungen',problemKicker:'DAS PROBLEM',problemTitle:'Karriereentscheidungen verteilen sich auf zu viele Orte.',problemText:'Viele Professionals sammeln Stellen, Notizen, Rückmeldungen und Veranstaltungen in Tabellen, Lesezeichen, Nachrichten und Dokumenten. Es entsteht viel Aktivität, aber kein klarer Überblick.',
+      p1t:'Verstreute Chancen',p1:'Gespeicherte Stellen und Bewerbungsstände lassen sich schwer vergleichen.',p2t:'Unklare Prioritäten',p2:'Passung, Risiken und nächste Schritte sind selten gemeinsam sichtbar.',p3t:'Verlorene Erkenntnisse',p3:'Mentoring-Feedback und Reflexion fließen nicht in Entscheidungen ein.',p4t:'Getrenntes Lernen',p4:'Veranstaltungen und Weiterbildung bleiben außerhalb des Karriereplans.',
+      recent:'Neue Chancen',recentSub:'Fiktive Beispiele zeigen, wie Stellen bewertet, verglichen und verfolgt werden können.',viewAll:'Alle ansehen',
+      opportunities:'Arbeitsbereich für Chancen',oppSub:'Mögliche Richtungen suchen, filtern und vergleichen—nicht nur abgeschickte Bewerbungen.',search:'Unternehmen oder Stelle suchen',category:'Bereich',status:'Status',all:'Alle',sort:'Sortieren',fitScore:'Passung',newest:'Neueste',company:'Unternehmen',reset:'Filter zurücksetzen',result:'Ergebnisse',
+      newOpportunity:'Neue Chance hinzufügen',editOpportunity:'Chance bearbeiten',jobTitle:'Stellentitel',location:'Ort',jobUrl:'Link zur Stelle (optional)',saveOpportunity:'Chance speichern',cancel:'Abbrechen',edit:'Bearbeiten',delete:'Löschen',visitPosting:'Stellenanzeige öffnen',formHelp:'Einträge werden lokal in diesem Browser gespeichert.',opportunitySaved:'Chance wurde in diesem Browser gespeichert.',opportunityDeleted:'Chance wurde gelöscht.',deleteOpportunityConfirm:'Diese Chance löschen?',requiredFields:'Bitte Unternehmen und Stellentitel ausfüllen.',
+      catEngineering:'Ingenieurwesen & Analytik',catTraining:'Lernen & Befähigung',catConsulting:'Beratung & Transformation',catOther:'Sonstiges',
+      statusSaved:'Gemerkt',statusConsidering:'In Prüfung',statusPreparing:'In Vorbereitung',statusApplied:'Beworben',statusInterview:'Vorstellungsgespräch',statusOffer:'Angebot',statusRejected:'Absage',
+      fit:'Warum passt es?',watch:'Was ist zu klären?',next:'Nächster Schritt',addPriority:'Zu Prioritäten',removePriority:'Priorität entfernen',priorityAdded:'Zur Prioritätenliste hinzugefügt.',priorityRemoved:'Aus der Prioritätenliste entfernt.',
+      priorities:'Prioritätenliste',prioritySub:'Eine bewusste Rangfolge macht aus einer langen Liste eine überschaubare Entscheidung.',moveUp:'Nach oben',moveDown:'Nach unten',emptyPriority:'Noch keine Prioritäten. Füge Chancen aus dem Arbeitsbereich hinzu.',
+      mentoring:'Mentoring-Arbeitsbereich',mentorSub:'Gespräche mit Entscheidungen und konkreten nächsten Schritten verbinden.',topics:'Gesprächsthemen',insights:'Wichtige Erkenntnisse',actions:'Nächste Schritte',saveNotes:'Notizen lokal speichern',notesSaved:'Notizen wurden in diesem Browser gespeichert.',
+      eventsTitle:'Lernen & Netzwerken',eventsSub:'Berufliche Entwicklung mit der übergeordneten Karriererichtung verbinden.',interesting:'Interessant',registered:'Angemeldet',attended:'Teilgenommen',
+      compass:'Karrierekompass',compassSub:'Definiere zuerst, was eine gute Passung bedeutet—bevor du Stellentitel vergleichst.',roleThemes:'Rollenfelder',roleThemesText:'Angewandte KI, Analytics Translation, digitale Transformation und Prozessoptimierung.',strengths:'Stärken',strengthsText:'Systemdenken, strukturierte Problemlösung, technische Kommunikation und bereichsübergreifende Zusammenarbeit.',conditions:'Arbeitsbedingungen',conditionsText:'Unterstützende Kultur, realistische Zeitpläne, Autonomie, hybrides Arbeiten und sinnvolle Ergebnisse.',boundaries:'Grenzen',boundariesText:'Unklare Zuständigkeiten, dauerhafte Dringlichkeit, rein repetitive Arbeit und untragbare Belastung vermeiden.',editCompass:'Text bearbeiten',saveText:'Text speichern',compassTextSaved:'Karrierekompass-Text wurde in diesem Browser gespeichert.',
+      about:'Über Career Garden',aboutSub:'Ein zweisprachiges Konzept für eine wiederkehrende berufliche Herausforderung.',aboutLead:'Ich habe bei vielen Professionals ein wiederkehrendes Problem beobachtet: Informationen zur beruflichen Orientierung und Jobsuche verteilen sich auf unterschiedliche Werkzeuge.',aboutBody:'Career Garden ist ein Arbeitsbereich, den ich für meine eigene Nutzung entwickelt habe und zugleich anderen zugänglich machen möchte. Er verbindet Orientierung, Entscheidungen und Umsetzung, statt Jobsuche nur als Bewerbungsliste zu behandeln.',
+      how:'So unterstützt der Ablauf',step1:'Chancen und mögliche berufliche Richtungen sammeln.',step2:'Passung, Fragen und Risiken gemeinsam bewerten.',step3:'Mentoring-Erkenntnisse in konkrete nächste Schritte übersetzen.',step4:'Veranstaltungen und Lernen mit dem Karriereplan verbinden.',
+      privacy:'Demo, Datenschutz & Portabilität',privacyText:'Diese öffentliche Demo verwendet ausschließlich synthetische Daten. Änderungen werden lokal im Browser der Besucher:innen gespeichert und nicht mit der Erstellerin geteilt. Eine vollständige JSON-Sicherung kann exportiert und auf einem anderen Gerät importiert werden—ohne Konto oder Datenbank.',adapt:'Workflow anpassen?',adaptText:'Die Demo zeigt Konzept und Interaktion. Personen oder Organisationen, die den Workflow weiter anpassen möchten, können mich gerne über LinkedIn kontaktieren.',resetDemo:'Demodaten zurücksetzen',resetConfirm:'Alle lokalen Demoänderungen zurücksetzen?',resetDone:'Demodaten wurden wiederhergestellt.',export:'JSON-Sicherung exportieren',import:'JSON-Sicherung importieren',importConfirm:'Beim Import wird der aktuelle Datenstand in diesem Browser ersetzt. Fortfahren?',importSuccess:'Sicherung wurde erfolgreich importiert.',importInvalid:'Diese Datei ist keine gültige Career-Garden-Sicherung.',footer:'🌷 Deine Jobsuche ist kein Wettrennen. Alle Demoinhalte sind synthetisch.'
+    }
+  };
+
+  const SEED={
+    jobs:[
+      {id:'northstar-ai',company:'Northstar Systems',category:'consulting',status:'considering',score:9,created:'2026-11-28',en:{title:'Applied AI & Business Solutions Specialist',location:'Berlin · Hybrid',fit:'Connects technical AI concepts with operational business needs and stakeholder communication.',watch:'Clarify the balance between hands-on prototyping and client delivery.',next:'Prepare three relevant project examples.'},de:{title:'Spezialist:in für angewandte KI & Business Solutions',location:'Berlin · Hybrid',fit:'Verbindet technische KI-Konzepte mit betrieblichen Anforderungen und Stakeholder-Kommunikation.',watch:'Verhältnis zwischen Prototyping und Kundenarbeit klären.',next:'Drei passende Projektbeispiele vorbereiten.'}},
+      {id:'verdant-energy',company:'Verdant Energy Lab',category:'engineering',status:'preparing',score:8.5,created:'2026-11-26',en:{title:'Energy Data Analyst',location:'Potsdam · Hybrid',fit:'Combines engineering context, Python analysis and data-driven process improvement.',watch:'Ask how much domain onboarding and model validation are expected.',next:'Tailor the CV to energy analytics.'},de:{title:'Analyst:in für Energiedaten',location:'Potsdam · Hybrid',fit:'Verbindet Ingenieurkontext, Python-Analysen und datenbasierte Prozessverbesserung.',watch:'Einarbeitung und Erwartungen an Modellvalidierung klären.',next:'Lebenslauf auf Energieanalytik ausrichten.'}},
+      {id:'bridgeworks',company:'BridgeWorks Advisory',category:'consulting',status:'applied',score:8,created:'2026-11-24',en:{title:'Digital Transformation Analyst',location:'Germany · Remote',fit:'Focuses on translating complex workflows into practical digital solutions.',watch:'Explore travel expectations and team structure.',next:'Track response and prepare a concise project story.'},de:{title:'Analyst:in für digitale Transformation',location:'Deutschland · Mobil',fit:'Überführt komplexe Arbeitsabläufe in praktische digitale Lösungen.',watch:'Reiseanteil und Teamstruktur klären.',next:'Rückmeldung verfolgen und eine kurze Projektgeschichte vorbereiten.'}},
+      {id:'learnsphere',company:'LearnSphere Academy',category:'training',status:'saved',score:7.5,created:'2026-11-22',en:{title:'Data & AI Learning Facilitator',location:'Germany · Remote',fit:'Combines data knowledge, facilitation and accessible technical communication.',watch:'Clarify course schedule, preparation time and employment model.',next:'Request details about the teaching format.'},de:{title:'Lernbegleiter:in für Daten & KI',location:'Deutschland · Mobil',fit:'Verbindet Datenwissen, Moderation und verständliche technische Kommunikation.',watch:'Kurszeiten, Vorbereitungsaufwand und Vertragsmodell klären.',next:'Details zum Unterrichtsformat anfragen.'}},
+      {id:'civic-data',company:'Civic Data Collective',category:'other',status:'interview',score:7,created:'2026-11-20',en:{title:'Volunteer Data Project Coordinator',location:'Berlin · Flexible',fit:'Offers practical impact, coordination experience and a strong professional network.',watch:'Define weekly commitment and project ownership.',next:'Prepare questions for the introduction call.'},de:{title:'Ehrenamtliche Koordination für Datenprojekte',location:'Berlin · Flexibel',fit:'Bietet gesellschaftliche Wirkung, Koordinationserfahrung und ein starkes Netzwerk.',watch:'Wöchentlichen Aufwand und Projektverantwortung definieren.',next:'Fragen für das Kennenlerngespräch vorbereiten.'}},
+      {id:'future-ops',company:'FutureOps Studio',category:'engineering',status:'saved',score:6.5,created:'2026-11-18',en:{title:'Junior Automation Engineer',location:'Hamburg · Hybrid',fit:'Good match for Python automation and structured systems work.',watch:'Location and software-development depth may not fit current priorities.',next:'Compare against the top three opportunities.'},de:{title:'Junior Automation Engineer',location:'Hamburg · Hybrid',fit:'Gute Passung für Python-Automatisierung und strukturierte Systemarbeit.',watch:'Standort und Entwicklungstiefe passen möglicherweise nicht zu den aktuellen Prioritäten.',next:'Mit den drei wichtigsten Chancen vergleichen.'}}
+    ],
+    priorities:['northstar-ai','verdant-energy','bridgeworks'],
+    notes:{topics:'Which role family should receive the strongest focus?\nHow can the portfolio communicate the bridge between engineering, AI and business?',insights:'A clear positioning statement is more useful than listing every possible title.\nUse concrete projects to demonstrate transferable skills.',actions:'Select two primary role families.\nPrepare one concise case study.\nReview the priority list next week.'},
+    events:[
+      {id:'event-1',date:'2026-12-10',status:'registered',en:{name:'Responsible AI in Practice',where:'Berlin · Community Hub',description:'Talks and peer exchange on applied AI governance.'},de:{name:'Verantwortungsvolle KI in der Praxis',where:'Berlin · Community Hub',description:'Vorträge und Austausch zu angewandter KI-Governance.'}},
+      {id:'event-2',date:'2026-12-17',status:'interesting',en:{name:'Data for Impact Meetup',where:'Online',description:'How non-profits use analytics for operational decisions.'},de:{name:'Data for Impact Meetup',where:'Online',description:'Wie gemeinnützige Organisationen Analytik für operative Entscheidungen nutzen.'}},
+      {id:'event-3',date:'2027-01-08',status:'attended',en:{name:'Career Storytelling Workshop',where:'Berlin · Workshop Space',description:'Turning project experience into concise, credible stories.'},de:{name:'Workshop: Die eigene Karrieregeschichte',where:'Berlin · Workshop Space',description:'Projekterfahrung in kurze und glaubwürdige Geschichten übersetzen.'}}
+    ],
+    quoteIndex:0
+  };
+
+  const THOUGHTS={
+    en:[
+      'Moving slowly is still moving.',
+      'My skills do not have to fit into a single job title.',
+      'I want to stay curious while looking for work.',
+      'One small step is enough for today.'
+    ],
+    de:[
+      'Auch langsames Vorankommen ist Fortschritt.',
+      'Meine Fähigkeiten müssen nicht in einen einzigen Stellentitel passen.',
+      'Ich möchte bei der Jobsuche neugierig bleiben.',
+      'Für heute reicht ein kleiner Schritt.'
+    ]
+  };
+
+  const DEFAULT_NOTES_DE={
+    topics:'Welcher Rollenbereich sollte am stärksten im Fokus stehen?\nWie kann das Portfolio die Verbindung zwischen Ingenieurwesen, KI und Business sichtbar machen?',
+    insights:'Eine klare Positionierung ist hilfreicher, als jeden möglichen Stellentitel aufzulisten.\nKonkrete Projekte zeigen übertragbare Kompetenzen.',
+    actions:'Zwei zentrale Rollenbereiche auswählen.\nEine kurze Fallstudie vorbereiten.\nDie Prioritätenliste nächste Woche überprüfen.'
+  };
+
+  const STORAGE='career-garden-demo-v1';
+  const store=(()=>{const mem={};let ls=null;try{ls=window.localStorage;ls.setItem('__cg_test','1');ls.removeItem('__cg_test')}catch{ls=null}
+    return{persistent:!!ls,get:k=>{try{if(ls)return ls.getItem(k)}catch{}return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null},
+      set:(k,v)=>{mem[k]=String(v);try{if(ls)ls.setItem(k,String(v))}catch{}}}})();
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  function load(){try{const saved=JSON.parse(store.get(STORAGE));if(saved&&Array.isArray(saved.jobs)){saved.quoteIndex=Number.isInteger(saved.quoteIndex)?saved.quoteIndex:0;return saved}return clone(SEED)}catch{return clone(SEED)}}
+
+  Object.assign(COPY.en,{ok:'Yes, continue',close:'Close',copy:'Copy',copied:'Copied to clipboard',copyManual:'Text selected: press Ctrl+C / Cmd+C to copy',download:'Download file',exportTitle:'Your backup (JSON)',exportHelp:'Download the file, or copy the text and save it somewhere safe. You can import it again later.',storageWarn:'Your browser blocks storage on this embedded page. Changes stay only until you reload: use Export to keep them.'});
+  Object.assign(COPY.de,{ok:'Ja, fortfahren',close:'Schließen',copy:'Kopieren',copied:'In die Zwischenablage kopiert',copyManual:'Text markiert: mit Strg+C / Cmd+C kopieren',download:'Datei herunterladen',exportTitle:'Deine Sicherung (JSON)',exportHelp:'Lade die Datei herunter oder kopiere den Text und speichere ihn sicher. Du kannst ihn später wieder importieren.',storageWarn:'Dein Browser blockiert den Speicher auf dieser eingebetteten Seite. Änderungen bleiben nur bis zum Neuladen: nutze Export, um sie zu sichern.'});
+  function openModal(html){const m=document.getElementById('cgModal');m.querySelector('.cg-box').innerHTML=html;m.classList.remove('hidden');return m}
+  function closeModal(){document.getElementById('cgModal').classList.add('hidden')}
+  function askConfirm(message,onYes){const m=openModal(`<p class="cg-msg">${h(message)}</p><div class="cg-actions"><button class="btn" type="button" data-cg="no">${h(t('cancel'))}</button><button class="btn primary" type="button" data-cg="yes">${h(t('ok'))}</button></div>`);
+    m.querySelector('[data-cg="no"]').onclick=closeModal;m.querySelector('[data-cg="yes"]').onclick=()=>{closeModal();onYes()};m.querySelector('[data-cg="yes"]').focus()}
+  function showExport(json,filename){const m=openModal(`<h3>${h(t('exportTitle'))}</h3><p class="cg-help">${h(t('exportHelp'))}</p><textarea class="cg-json" readonly>${h(json)}</textarea><div class="cg-actions"><button class="btn" type="button" data-cg="close">${h(t('close'))}</button><button class="btn" type="button" data-cg="copy">${h(t('copy'))}</button><button class="btn primary" type="button" data-cg="dl">${h(t('download'))}</button></div>`);
+    const area=m.querySelector('.cg-json');m.querySelector('[data-cg="close"]').onclick=closeModal;
+    m.querySelector('[data-cg="copy"]').onclick=async()=>{area.focus();area.select();try{await navigator.clipboard.writeText(json);notify(t('copied'))}catch{try{if(document.execCommand('copy')){notify(t('copied'));return}}catch{}notify(t('copyManual'))}};
+    m.querySelector('[data-cg="dl"]').onclick=()=>{const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  let state=load();
+  let lang=store.get('career-garden-language')==='de'?'de':'en';
+  let page='overview';
+  let filters={search:'',category:'all',status:'all',sort:'score'};
+  let jobEditor={open:false,id:null};
+  let compassEditor=null;
+  const t=key=>COPY[lang][key]||key;
+  const h=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const local=(record,key)=>record[lang]?.[key]||record.en?.[key]||'';
+  const compassText=key=>state.compass?.[lang]?.[key]||t(key);
+  const safeUrl=value=>{try{const url=new URL(String(value||'').trim());return ['http:','https:'].includes(url.protocol)?url.href:''}catch{return ''}};
+  const noteValue=field=>lang==='de'&&state.notes[field]===SEED.notes[field]?DEFAULT_NOTES_DE[field]:(state.notes[field]||'');
+  const categoryLabel=value=>t({engineering:'catEngineering',training:'catTraining',consulting:'catConsulting',other:'catOther'}[value]);
+  const statusLabel=value=>t({saved:'statusSaved',considering:'statusConsidering',preparing:'statusPreparing',applied:'statusApplied',interview:'statusInterview',offer:'statusOffer',rejected:'statusRejected'}[value]);
+  function save(){store.set(STORAGE,JSON.stringify(state))}
+  function notify(message){const el=document.getElementById('toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(notify.timer);notify.timer=setTimeout(()=>el.classList.add('hidden'),2400)}
+  const navItems=[['about','✦','navAbout'],['overview','🌷','navOverview'],['opportunities','🗂️','navOpportunities'],['priorities','💗','navPriorities'],['mentoring','💬','navMentoring'],['events','🗓️','navEvents'],['compass','🧭','navCompass']];
+  function section(title,sub,extra=''){return `<div class="section-head"><div><h2>${h(title)}</h2><p>${h(sub)}</p></div>${extra}</div>`}
+  function renderChrome(){
+    document.documentElement.lang=lang;document.title=lang==='de'?'Career Garden · Karrieregarten':'Career Garden · Career orientation workspace';
+    document.getElementById('nav').innerHTML=navItems.map(([id,icon,label])=>`<button type="button" class="${page===id?'active':''}" data-page="${id}"><span class="icon">${icon}</span>${h(t(label))}</button>`).join('');
+    document.getElementById('crumb').textContent=t(navItems.find(item=>item[0]===page)?.[2]||'navOverview');
+    document.getElementById('demoBadge').textContent=t('demoBadge');document.getElementById('banner').textContent=t('banner');
+    document.getElementById('sideTitle').textContent=t('sideTitle');document.getElementById('sideText').textContent=t('sideText');document.getElementById('sideFoot').textContent=t('sideFoot');document.getElementById('footer').textContent=t('footer');
+    document.getElementById('langEN').classList.toggle('selected',lang==='en');document.getElementById('langDE').classList.toggle('selected',lang==='de');
+  }
+  function jobCard(job,compact=false){
+    const priority=state.priorities.includes(job.id),url=safeUrl(job.url);
+    const manage=compact?'':`<button class="btn small" data-edit-job="${h(job.id)}">${h(t('edit'))}</button><button class="btn small soft" data-delete-job="${h(job.id)}">${h(t('delete'))}</button>`;
+    return `<article class="card job"><div class="job-head"><div><div class="company">${h(job.company)}</div><h3>${h(local(job,'title'))}</h3></div><div class="score">${job.score}<small>/10</small></div></div><div class="meta"><span class="pill ${job.category}">${h(categoryLabel(job.category))}</span><span class="pill ${job.status}">${h(statusLabel(job.status))}</span><span class="pill">${h(local(job,'location'))}</span></div>${compact?'':`<div><div class="detail"><strong>${h(t('fit'))}:</strong> ${h(local(job,'fit'))}</div><div class="detail" style="margin-top:7px"><strong>${h(t('watch'))}:</strong> ${h(local(job,'watch'))}</div><p style="margin-top:9px"><strong>${h(t('next'))}:</strong> ${h(local(job,'next'))}</p></div>`}<div class="job-bottom"><span>${url?`<a class="btn small" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(t('visitPosting'))}</a>`:''}</span><div class="actions">${manage}<button class="btn small ${priority?'soft':'mint'}" data-priority="${h(job.id)}">${priority?'♥ '+h(t('removePriority')):'♡ '+h(t('addPriority'))}</button></div></div></article>`
+  }
+  function jobForm(){
+    if(!jobEditor.open)return '';
+    const job=jobEditor.id?state.jobs.find(item=>item.id===jobEditor.id):null;
+    const option=(value,label,current)=>`<option value="${h(value)}" ${current===value?'selected':''}>${h(label)}</option>`;
+    const field=key=>job?local(job,key):'';
+    const category=job?.category||'engineering',status=job?.status||'saved',score=job?.score??7;
+    return `<form class="card job-editor" id="jobForm"><div class="editor-head"><div><h3>${h(t(job?'editOpportunity':'newOpportunity'))}</h3><p>${h(t('formHelp'))}</p></div><button class="btn small" type="button" id="cancelJob">${h(t('cancel'))}</button></div><div class="form-grid"><label class="form-field">${h(t('company'))}<input name="company" required maxlength="120" value="${h(job?.company||'')}"></label><label class="form-field">${h(t('jobTitle'))}<input name="title" required maxlength="160" value="${h(field('title'))}"></label><label class="form-field">${h(t('location'))}<input name="location" maxlength="120" value="${h(field('location'))}"></label><label class="form-field">${h(t('jobUrl'))}<input name="url" type="url" inputmode="url" maxlength="500" value="${h(job?.url||'')}"></label><label class="form-field">${h(t('category'))}<select name="category">${['engineering','training','consulting','other'].map(value=>option(value,categoryLabel(value),category)).join('')}</select></label><label class="form-field">${h(t('status'))}<select name="status">${['saved','considering','preparing','applied','interview','offer','rejected'].map(value=>option(value,statusLabel(value),status)).join('')}</select></label><label class="form-field">${h(t('fitScore'))}<input name="score" type="number" min="0" max="10" step="0.5" required value="${h(score)}"></label><span></span><label class="form-field full">${h(t('fit'))}<textarea name="fit" maxlength="1000">${h(field('fit'))}</textarea></label><label class="form-field full">${h(t('watch'))}<textarea name="watch" maxlength="1000">${h(field('watch'))}</textarea></label><label class="form-field full">${h(t('next'))}<textarea name="next" maxlength="1000">${h(field('next'))}</textarea></label></div><div class="actions"><button class="btn primary" type="submit">${h(t('saveOpportunity'))}</button><button class="btn" type="button" id="cancelJobBottom">${h(t('cancel'))}</button></div></form>`
+  }
+  function overview(){
+    const active=state.jobs.filter(job=>['preparing','applied','interview','offer'].includes(job.status)).length;
+    return `<section class="hero"><div class="hero-copy"><div class="eyebrow">${h(t('heroKicker'))}</div><h1>${h(t('heroTitle'))}</h1><p>${h(t('heroText'))}</p><div class="actions"><button class="btn primary" data-page="opportunities">${h(t('explore'))}</button><button class="btn" data-page="about">${h(t('seeWhy'))}</button></div></div><div class="hero-art">🌷</div></section>
+      <div class="grid stats" style="margin-top:15px"><div class="card stat rose"><span>${h(t('total'))}</span><strong>${state.jobs.length}</strong><i class="blob">🗂️</i></div><div class="card stat mint"><span>${h(t('shortlisted'))}</span><strong>${state.priorities.length}</strong><i class="blob">💗</i></div><div class="card stat lav"><span>${h(t('active'))}</span><strong>${active}</strong><i class="blob">✦</i></div><div class="card stat gold"><span>${h(t('events'))}</span><strong>${state.events.length}</strong><i class="blob">🗓️</i></div></div>
+      <section class="thought"><div class="eyebrow">${h(t('thoughtTitle'))}</div><blockquote>${h(THOUGHTS[lang][state.quoteIndex%THOUGHTS[lang].length])}</blockquote><div class="thought-bottom"><span></span><button class="btn small" id="nextThought">${h(t('anotherThought'))} ↻</button></div></section>
+      <section class="problem"><div><div class="eyebrow">${h(t('problemKicker'))}</div><h2>${h(t('problemTitle'))}</h2><p>${h(t('problemText'))}</p></div><div class="problem-points">${[['p1t','p1'],['p2t','p2'],['p3t','p3'],['p4t','p4']].map(([a,b])=>`<div class="point"><strong>${h(t(a))}</strong>${h(t(b))}</div>`).join('')}</div></section>
+      ${section(t('recent'),t('recentSub'),`<button class="btn small" data-page="opportunities">${h(t('viewAll'))}</button>`)}<div class="job-grid">${state.jobs.slice(0,2).map(job=>jobCard(job,true)).join('')}</div>`;
+  }
+  function filteredJobs(){let jobs=state.jobs.filter(job=>{const hay=[job.company,local(job,'title'),local(job,'fit')].join(' ').toLocaleLowerCase(lang);return (!filters.search||hay.includes(filters.search.toLocaleLowerCase(lang)))&&(filters.category==='all'||job.category===filters.category)&&(filters.status==='all'||job.status===filters.status)});if(filters.sort==='score')jobs.sort((a,b)=>b.score-a.score);if(filters.sort==='newest')jobs.sort((a,b)=>b.created.localeCompare(a.created));if(filters.sort==='company')jobs.sort((a,b)=>a.company.localeCompare(b.company));return jobs}
+  function opportunities(){
+    const jobs=filteredJobs(),option=(value,label,selected)=>`<option value="${value}" ${selected===value?'selected':''}>${h(label)}</option>`;
+    return `${section(t('opportunities'),t('oppSub'),`<button class="btn primary" id="addJob">${h(t('newOpportunity'))}</button>`)}${jobForm()}<div class="toolbar"><label class="search">${h(t('search'))}<input id="search" value="${h(filters.search)}"></label><label>${h(t('category'))}<select id="category">${option('all',t('all'),filters.category)}${['engineering','training','consulting','other'].map(value=>option(value,categoryLabel(value),filters.category)).join('')}</select></label><label>${h(t('status'))}<select id="status">${option('all',t('all'),filters.status)}${['saved','considering','preparing','applied','interview','offer','rejected'].map(value=>option(value,statusLabel(value),filters.status)).join('')}</select></label><label>${h(t('sort'))}<select id="sort">${option('score',t('fitScore'),filters.sort)}${option('newest',t('newest'),filters.sort)}${option('company',t('company'),filters.sort)}</select></label><button class="btn small" id="clearFilters">${h(t('reset'))}</button></div><p style="font-size:12px;color:var(--muted)">${jobs.length} ${h(t('result'))}</p><div class="job-grid">${jobs.map(job=>jobCard(job)).join('')}</div>`
+  }
+  function priorities(){const jobs=state.priorities.map(id=>state.jobs.find(job=>job.id===id)).filter(Boolean);return `${section(t('priorities'),t('prioritySub'))}${jobs.length?`<div class="priority-list">${jobs.map((job,index)=>`<article class="priority"><div class="rank">${index+1}</div><div><div class="company">${h(job.company)}</div><h3>${h(local(job,'title'))}</h3><p>${h(local(job,'location'))} · ${h(statusLabel(job.status))} · ${job.score}/10</p></div><div class="actions"><button class="btn small" data-move="-1" data-id="${job.id}" ${index===0?'disabled':''}>↑ ${h(t('moveUp'))}</button><button class="btn small" data-move="1" data-id="${job.id}" ${index===jobs.length-1?'disabled':''}>↓ ${h(t('moveDown'))}</button><button class="btn small soft" data-priority="${job.id}">♥</button></div></article>`).join('')}</div>`:`<div class="empty">${h(t('emptyPriority'))}</div>`}`}
+  function mentoring(){return `${section(t('mentoring'),t('mentorSub'))}<div class="mentor-grid">${[['topics','topics'],['insights','insights'],['actions','actions']].map(([field,label])=>`<label class="card"><h3>${h(t(label))}</h3><textarea data-note="${field}">${h(noteValue(field))}</textarea></label>`).join('')}</div><div class="actions" style="margin-top:13px"><button class="btn primary" id="saveNotes">${h(t('saveNotes'))}</button></div>`}
+  function eventsPage(){return `${section(t('eventsTitle'),t('eventsSub'))}<div class="event-list">${state.events.map(event=>{const date=new Date(event.date+'T12:00:00');return `<article class="event"><div class="date"><strong>${date.toLocaleDateString(lang,{day:'2-digit'})}</strong><span>${date.toLocaleDateString(lang,{month:'short'})}</span></div><div><div class="company">${h(t(event.status))}</div><h3>${h(local(event,'name'))}</h3><p>📍 ${h(local(event,'where'))}</p><p>${h(local(event,'description'))}</p></div></article>`}).join('')}</div>`}
+  function compass(){
+    const items=[['🧩','roleThemes','roleThemesText'],['✨','strengths','strengthsText'],['🌿','conditions','conditionsText'],['🛡️','boundaries','boundariesText']];
+    return `${section(t('compass'),t('compassSub'))}<div class="grid two">${items.map(([icon,title,text])=>{const editing=compassEditor===text;return `<div class="compass-item"><div class="icon">${icon}</div><div class="compass-body"><div class="compass-title"><strong>${h(t(title))}</strong><button class="icon-button" type="button" data-edit-compass="${h(text)}" aria-label="${h(t('editCompass'))}" title="${h(t('editCompass'))}">✏️</button></div>${editing?`<div class="compass-edit"><textarea id="compassInput" maxlength="1200">${h(compassText(text))}</textarea><div class="actions"><button class="btn primary small" type="button" data-save-compass="${h(text)}">${h(t('saveText'))}</button><button class="btn small" type="button" data-cancel-compass>${h(t('cancel'))}</button></div></div>`:`<p>${h(compassText(text))}</p>`}</div></div>`}).join('')}</div>`
+  }
+  function about(){return `${section(t('about'),t('aboutSub'))}<div class="grid two"><article class="card"><p class="about-lead">${h(t('aboutLead'))}</p><p style="color:var(--muted)">${h(t('aboutBody'))}</p></article><article class="card"><h3>${h(t('how'))}</h3><div class="steps">${['step1','step2','step3','step4'].map(key=>`<div class="step">${h(t(key))}</div>`).join('')}</div></article><article class="card"><h3>${h(t('privacy'))}</h3><p style="color:var(--muted)">${h(t('privacyText'))}</p><div class="actions"><button class="btn" id="exportData">${h(t('export'))}</button><label class="btn mint" for="importData">${h(t('import'))}</label><input class="hidden" id="importData" type="file" accept="application/json,.json"><button class="btn soft" id="resetDemo">${h(t('resetDemo'))}</button></div></article><article class="card" style="background:linear-gradient(145deg,#fff3ea,#f3ecfa)"><h3>${h(t('adapt'))}</h3><p style="color:var(--muted)">${h(t('adaptText'))}</p><div class="notice">LinkedIn · Ecem Bökenheide</div></article></div>`}
+  function render(){renderChrome();document.getElementById('root').innerHTML=({overview,opportunities,priorities,mentoring,events:eventsPage,compass,about})[page]();wirePage()}
+  function wirePage(){
+    document.querySelectorAll('[data-page]').forEach(button=>button.onclick=()=>{page=button.dataset.page;render();scrollTo({top:0,behavior:'smooth'})});
+    document.querySelectorAll('[data-priority]').forEach(button=>button.onclick=()=>{const id=button.dataset.priority,adding=!state.priorities.includes(id);state.priorities=adding?[...state.priorities,id]:state.priorities.filter(item=>item!==id);save();if(adding)page='priorities';render();notify(t(adding?'priorityAdded':'priorityRemoved'))});
+    document.querySelectorAll('[data-move]').forEach(button=>button.onclick=()=>{const from=state.priorities.indexOf(button.dataset.id),to=from+Number(button.dataset.move);if(to<0||to>=state.priorities.length)return;[state.priorities[from],state.priorities[to]]=[state.priorities[to],state.priorities[from]];save();render()});
+    const showJobForm=id=>{jobEditor={open:true,id:id||null};render();requestAnimationFrame(()=>document.getElementById('jobForm')?.scrollIntoView({behavior:'smooth',block:'start'}))};
+    const addJob=document.getElementById('addJob');if(addJob)addJob.onclick=()=>showJobForm(null);
+    document.querySelectorAll('[data-edit-job]').forEach(button=>button.onclick=()=>showJobForm(button.dataset.editJob));
+    document.querySelectorAll('[data-delete-job]').forEach(button=>button.onclick=()=>{const id=button.dataset.deleteJob;askConfirm(t('deleteOpportunityConfirm'),()=>{state.jobs=state.jobs.filter(job=>job.id!==id);state.priorities=state.priorities.filter(item=>item!==id);if(jobEditor.id===id)jobEditor={open:false,id:null};save();render();notify(t('opportunityDeleted'))})});
+    const closeJobForm=()=>{jobEditor={open:false,id:null};render()};
+    for(const id of ['cancelJob','cancelJobBottom']){const button=document.getElementById(id);if(button)button.onclick=closeJobForm}
+    const jobFormElement=document.getElementById('jobForm');if(jobFormElement)jobFormElement.onsubmit=event=>{event.preventDefault();if(!jobFormElement.reportValidity())return;const values=Object.fromEntries(new FormData(jobFormElement)),company=String(values.company||'').trim(),title=String(values.title||'').trim();if(!company||!title){notify(t('requiredFields'));return}const localized={title,location:String(values.location||'').trim(),fit:String(values.fit||'').trim(),watch:String(values.watch||'').trim(),next:String(values.next||'').trim()},score=Math.max(0,Math.min(10,Number(values.score)||0)),url=safeUrl(values.url),existing=jobEditor.id?state.jobs.find(job=>job.id===jobEditor.id):null;if(existing){existing.company=company;existing.category=values.category;existing.status=values.status;existing.score=score;existing.url=url;existing[lang]={...(existing[lang]||{}),...localized};const other=lang==='de'?'en':'de';if(!existing[other])existing[other]={...localized}}else{const id=`custom-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;state.jobs.unshift({id,company,category:values.category,status:values.status,score,url,created:new Date().toISOString().slice(0,10),en:{...localized},de:{...localized}})}jobEditor={open:false,id:null};save();render();notify(t('opportunitySaved'))};
+    document.querySelectorAll('[data-edit-compass]').forEach(button=>button.onclick=()=>{compassEditor=button.dataset.editCompass;render();requestAnimationFrame(()=>document.getElementById('compassInput')?.focus())});
+    document.querySelectorAll('[data-cancel-compass]').forEach(button=>button.onclick=()=>{compassEditor=null;render()});
+    document.querySelectorAll('[data-save-compass]').forEach(button=>button.onclick=()=>{const key=button.dataset.saveCompass,value=document.getElementById('compassInput')?.value.trim()||t(key);if(!state.compass)state.compass={};if(!state.compass[lang])state.compass[lang]={};state.compass[lang][key]=value;compassEditor=null;save();render();notify(t('compassTextSaved'))});
+    const search=document.getElementById('search');if(search){search.onchange=event=>{filters.search=event.target.value;render()};search.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();filters.search=event.target.value;render()}}}
+    for(const id of ['category','status','sort']){const el=document.getElementById(id);if(el)el.onchange=event=>{filters[id]=event.target.value;render()}}
+    const clear=document.getElementById('clearFilters');if(clear)clear.onclick=()=>{filters={search:'',category:'all',status:'all',sort:'score'};render()};
+    const nextThought=document.getElementById('nextThought');if(nextThought)nextThought.onclick=()=>{state.quoteIndex=(state.quoteIndex+1)%THOUGHTS[lang].length;save();render()};
+    const saveNotes=document.getElementById('saveNotes');if(saveNotes)saveNotes.onclick=()=>{document.querySelectorAll('[data-note]').forEach(el=>state.notes[el.dataset.note]=el.value);save();notify(t('notesSaved'))};
+    const reset=document.getElementById('resetDemo');if(reset)reset.onclick=()=>{askConfirm(t('resetConfirm'),()=>{state=clone(SEED);save();render();notify(t('resetDone'))})};
+    const exportButton=document.getElementById('exportData');if(exportButton)exportButton.onclick=()=>showExport(JSON.stringify(state,null,2),`career-garden-backup-${new Date().toISOString().slice(0,10)}.json`);
+    const importInput=document.getElementById('importData');if(importInput)importInput.onchange=async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{if(file.size>1024*1024)throw new Error('too_large');const incoming=JSON.parse(await file.text());const valid=incoming&&Array.isArray(incoming.jobs)&&Array.isArray(incoming.priorities)&&Array.isArray(incoming.events)&&incoming.notes&&typeof incoming.notes==='object'&&incoming.jobs.every(job=>job&&typeof job.id==='string'&&typeof job.company==='string'&&job.en&&job.de)&&incoming.priorities.every(id=>typeof id==='string')&&incoming.events.every(item=>item&&typeof item.id==='string'&&item.en&&item.de);if(!valid)throw new Error('invalid');askConfirm(t('importConfirm'),()=>{state=clone(incoming);save();render();notify(t('importSuccess'))})}catch{notify(t('importInvalid'))}};
+  }
+  document.getElementById('langEN').onclick=()=>{lang='en';compassEditor=null;store.set('career-garden-language',lang);render()};
+  document.getElementById('langDE').onclick=()=>{lang='de';compassEditor=null;store.set('career-garden-language',lang);render()};
+  render();
+  if(!store.persistent)setTimeout(()=>notify(t('storageWarn')),600);
+  </script>
+<div id="cgModal" class="cg-modal hidden" role="dialog" aria-modal="true"><div class="cg-box"></div></div>
+</body>
+</html>
