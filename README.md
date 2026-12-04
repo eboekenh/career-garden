@@ -34,8 +34,16 @@ Career Garden brings these pieces together. It treats job search as a process of
 | **Mentoring** | Keep one entry per conversation, by date: topics to discuss, key insights and next actions. A filled-in example comes first, new conversations are added below with empty cards. Notes save while you type. |
 | **Events** | Add, edit and delete career events and learning activities, sorted by date. Archive past ones and restore them when needed. |
 | **Career compass** | Write down role themes, strengths, working conditions and boundaries. Every text is editable. |
-| **Backup** | Export all data as JSON and import it on another device. |
+| **Backup** | Export workspace data as JSON; restoring a backup replaces the current workspace, not merges it. |
 | **Languages** | Switch between English and German at any time. |
+
+## Product behavior and documentation
+
+The overview counts **active opportunities** in preparation, applied, interview or offer status. This is a pipeline count, not the number of submitted applications.
+
+- [Product scope, acceptance criteria and backlog](docs/PRODUCT.md)
+- [Data model, backup and release procedure](docs/DATA_AND_RELEASE.md)
+- [Test plan and evidence checklist](docs/TEST_PLAN.md)
 
 ## Screenshots
 
@@ -56,26 +64,29 @@ Career Garden brings these pieces together. It treats job search as a process of
 You can use Career Garden for your own job search right away. Open the live demo, delete the
 example entries and add your own.
 
-- Everything you enter is saved only in your own browser (`localStorage`). There is no account
-  and no server.
-- Nobody else can see your entries, including me. They are never written to this repository:
-  the repository only contains the code and the synthetic demo data.
-- Next time you open the app in the same browser on the same device, your data is still there.
-- Use **Export JSON backup** (on the "About the demo" page) to save your data as a file, and
-  **Import JSON backup** to load it on another device or browser.
-- Clearing your browser data or using a private window removes your entries, so export a backup
-  from time to time.
+- The public demo stores workspace entries in your browser (`localStorage`); there is no account or application backend. Entries are not sent to this repository or the creator by the app. Browser access and hosting-provider requests are separate considerations.
+- Data persists in the same browser profile and site origin when storage is available. GitHub Pages and Netlify use separate origins and do **not** automatically sync; other browsers and devices also have separate workspaces.
+- Clearing site data, closing a private session, or blocked storage can cause loss of local changes. Keep regular backups.
+
+**Back up and restore safely**
+
+1. Open **About the demo** on the source site and choose **Export JSON backup**. Download the file or copy the JSON into a safe file.
+2. Before importing into a different site, browser or device, export its current workspace too if it contains anything you want to keep.
+3. Choose **Import JSON backup**, select the desired file and read the confirmation. Confirming replaces the current workspace (opportunities, priorities, mentoring conversations, events, compass text and thought index); it does not merge entries. Cancel to leave it unchanged. Invalid files are rejected; supported records are normalized on import.
+4. Check the restored entries before discarding either backup.
+
+JSON backups are unencrypted and may contain private career or mentoring notes. Store them securely; do not commit them to GitHub or share them publicly. Resetting the demo also replaces the current workspace.
 - All companies, roles, people and notes in the demo are synthetic data.
 
-### 2. Optional: an account that syncs across devices
+### 2. Optional adaptation: an account that syncs across devices (not part of this demo)
 A login is only needed if you want your data in an online account and on several devices without
 moving a backup file. For that, connect the app to storage of your own and add a sign-in.
-This is how I use Career Garden myself.
+The public GitHub Pages and Netlify demos do not provide this functionality. An adapted version requires a separate implementation and its own privacy and security checks.
 
 - **AI assistants such as [ChatGPT](https://chatgpt.com) or [Claude](https://claude.ai):**
   upload `index.html` or share the link to this repository and ask:
   *"Connect this app to your built-in storage so my data is saved in my account."*
-  Your data then stays in your own account. This needs a version of the assistant that can build
+  Verify where and how the adapted app stores data before entering personal information. This needs a version of the assistant that can build
   and run apps with saved data (for example its workspace or agent features), not only chat.
   These features change often, so check what your plan offers and give it a try.
 - [Supabase](https://supabase.com): Postgres database with authentication, EU regions available
@@ -179,6 +190,9 @@ on the main pages.
 ├── .github/workflows/
 │   └── tests.yml       # runs the tests on every push
 ├── docs/
+│   ├── PRODUCT.md
+│   ├── DATA_AND_RELEASE.md
+│   ├── TEST_PLAN.md
 │   ├── screenshots/    # images used in this README
 │   └── social-preview.png
 ├── LICENSE
