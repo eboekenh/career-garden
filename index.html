@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -283,7 +283,7 @@
     m.querySelector('[data-cg="dl"]').onclick=()=>{const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}}
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
   let state=load();
-  let lang=store.get('career-garden-language')==='de'?'de':'en';
+  let lang=store.get('career-garden-language')==='en'?'en':'de';
   let page='overview';
   let filters={search:'',category:'all',status:'all',sort:'score'};
   let jobEditor={open:false,id:null};
