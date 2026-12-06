@@ -12,7 +12,7 @@ npx playwright install chromium
 npm test
 ```
 
-[Playwright suite](../tests/app.spec.js) runs through [GitHub Actions](https://github.com/eboekenh/career-garden/actions/workflows/tests.yml) on main pushes and pull requests. CI uses Node 22 and Chromium. Tests cover opportunity CRUD/validation/search, KPI counts, priorities, mentoring, event archive/restore, compass, language, export/import/reset, older backups, unsafe content, blocked storage, responsive layout and keyboard/dialog behavior. Axe checks WCAG 2 A/AA rules on main pages; this does not certify full accessibility. See [PRODUCT.md](PRODUCT.md) for AC traceability.
+[Playwright suite](../tests/app.spec.js) runs through [GitHub Actions](https://github.com/eboekenh/career-garden/actions/workflows/tests.yml) on main pushes and pull requests. CI uses Node 22 and Chromium. Tests cover opportunity CRUD/validation/search, custom categories (rename, add, delete, backup), KPI counts, priorities, mentoring, event archive/restore, compass, language, export/import/reset, older backups, unsafe content, blocked storage, responsive layout and keyboard/dialog behavior. Axe checks WCAG 2 A/AA rules on main pages; this does not certify full accessibility. See [PRODUCT.md](PRODUCT.md) for AC traceability.
 
 ## Current execution evidence
 
@@ -32,6 +32,7 @@ Run on both hosted URLs in fresh disposable profiles or isolated contexts. Recor
 | M06 | Open GitHub Pages and Netlify separately; create synthetic marker on one | No automatic sync; explicit backup transfer works | — |
 | M07 | Mobile 375 px, tablet 768 px, desktop 1440 px, short desktop | No page-level horizontal overflow; controls and sidebar accessible; hosting badge does not cover controls | — |
 | M08 | Keyboard Tab/Shift+Tab, Enter, Escape in forms/dialogs | Visible focus, meaningful labels, dialog focus containment and return | — |
+| M10 | Rename, add and delete a category; use it for an opportunity; reload; switch language | Names update in filter, form and cards; deleted category's opportunities move to “Sonstiges/Other”; changes persist | — |
 | M09 | Compare deployed revision and served HTML with main | Intended revision matches each host, or discrepancy documented | — |
 
 ## Release gate
