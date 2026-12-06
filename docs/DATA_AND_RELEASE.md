@@ -8,7 +8,8 @@ A single static [index.html](../index.html) contains HTML, CSS, JS and synthetic
 
 | Field | Contents / constraints |
 | --- | --- |
-| jobs | Unique safe IDs, company, category/status, fit score 0–10 in half steps, HTTP(S) URL, created date, EN/DE title/location/fit/watch/next; custom flag. |
+| categories | Ordered list of up to 40 categories with safe IDs. Built-in IDs (engineering, training, consulting, other) use translated labels unless renamed; custom categories need a name (max. 60 characters). “other” is always present. Backups without categories get the four defaults. |
+| jobs | Unique safe IDs, company, category (one of the workspace categories, otherwise “other”)/status, fit score 0–10 in half steps, HTTP(S) URL, created date, EN/DE title/location/fit/watch/next; custom flag. |
 | priorities | Ordered, deduplicated job IDs referencing existing jobs. |
 | sessions | Unique IDs, date, topics, insights, actions, optional example flag; import normalizes up to 500 sessions and limits each note to 10,000 characters. |
 | events | Unique IDs, date, status, EN/DE name/location/description, optional archived/custom flags. |
