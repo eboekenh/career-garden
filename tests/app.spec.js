@@ -854,3 +854,109 @@ test.describe('audit fixes', () => {
     });
   }
 });
+
+// Requested by a user from another career field: categories must fit any profession.
+const categoryOptions = page => page.locator('#category option').allTextContents();
+async function openCategories(page) {
+  await go(page, 'opportunities');
+  await page.click('#manageCats');
+  await expect(page.locator('.cat-list')).toBeVisible();
+}
+async function renameCategory(page, id, name) {
+  const input = page.locator(`[data-cat-name="${id}"]`);
+  await input.fill(name);
+  await input.press('Tab');
+}
+async function addCategory(page, name) {
+  await page.fill('#catAdd input', name);
+  await page.click('#catAdd button[type=submit]');
+}
+
+test.describe('custom categories (user feedback)', () => {
+  test('a category can be renamed and the new name is used everywhere and kept after a reload', async ({ page }) => {
+    await openCategories(page);
+    await renameCategory(page, 'engineering', 'Pflege & Gesundheit');
+    await expect(toast(page)).toHaveText('Bereich gespeichert.');
+    await page.click('[data-cg="close"]');
+    expect(await categoryOptions(page)).toEqual(['Alle', 'Pflege & Gesundheit', 'Lernen & Befähigung', 'Beratung & Transformation', 'Sonstiges']);
+    await expect(page.locator('.job-grid .pill.engineering').first()).toHaveText('Pflege & Gesundheit');
+    await page.reload();
+    await go(page, 'opportunities');
+    expect(await categoryOptions(page)).toContain('Pflege & Gesundheit');
+    // A renamed category keeps its own name in both languages; untouched ones are still translated.
+    await page.click('#langEN');
+    expect(await categoryOptions(page)).toEqual(['All', 'Pflege & Gesundheit', 'Learning & enablement', 'Consulting & transformation', 'Other']);
+  });
+
+  test('a new category can be added and used for an opportunity', async ({ page }) => {
+    await openCategories(page);
+    await addCategory(page, 'Soziale Arbeit');
+    await expect(toast(page)).toHaveText('Bereich hinzugefügt.');
+    await expect(page.locator('.cat-row')).toHaveCount(5);
+    await page.click('[data-cg="close"]');
+    expect(await categoryOptions(page)).toEqual(['Alle', 'Ingenieurwesen & Analytik', 'Lernen & Befähigung', 'Beratung & Transformation', 'Soziale Arbeit', 'Sonstiges']);
+    await page.click('#addJob');
+    const select = page.locator('#jobForm [name="category"]');
+    const id = await select.locator('option', { hasText: 'Soziale Arbeit' }).getAttribute('value');
+    await page.fill('#jobForm [name="company"]', 'Stadtteilzentrum Nord');
+    await page.fill('#jobForm [name="title"]', 'Sozialarbeiterin');
+    await select.selectOption(String(id));
+    await page.click('#jobForm button[type=submit]');
+    await page.selectOption('#category', String(id));
+    await expect(page.locator('.job-grid .job')).toHaveCount(1);
+    await expect(jobCard(page, 'Stadtteilzentrum Nord').locator('.pill').first()).toHaveText('Soziale Arbeit');
+  });
+
+  test('duplicate or empty names are not accepted', async ({ page }) => {
+    await openCategories(page);
+    await addCategory(page, 'sonstiges');
+    await expect(toast(page)).toHaveText('Einen Bereich mit diesem Namen gibt es schon.');
+    await expect(page.locator('.cat-row')).toHaveCount(4);
+    await renameCategory(page, 'training', 'Beratung & Transformation');
+    await expect(page.locator('[data-cat-name="training"]')).toHaveValue('Lernen & Befähigung');
+    await renameCategory(page, 'training', '   ');
+    await expect(page.locator('[data-cat-name="training"]')).toHaveValue('Lernen & Befähigung');
+  });
+
+  test('deleting a category asks first and moves its opportunities to "Sonstiges"', async ({ page }) => {
+    await openCategories(page);
+    await expect(page.locator('[data-cat-delete="other"]')).toHaveCount(0);
+    await page.click('[data-cat-delete="consulting"]');
+    await expect(page.locator('.cg-msg')).toHaveText('„Beratung & Transformation“ löschen? 2 Chancen wandern zu „Sonstiges“.');
+    await page.click('[data-cg="no"]');
+    await expect(page.locator('.cat-row')).toHaveCount(4);
+    await page.click('[data-cat-delete="consulting"]');
+    await page.click('[data-cg="yes"]');
+    await expect(toast(page)).toHaveText('Bereich gelöscht.');
+    await expect(page.locator('.cat-row')).toHaveCount(3);
+    await page.click('[data-cg="close"]');
+    await expect(page.locator('.job-grid .pill.consulting')).toHaveCount(0);
+    await page.selectOption('#category', 'other');
+    await expect(page.locator('.job-grid .job')).toHaveCount(3);
+    expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).jobs.filter(job => job.category === 'consulting').length, STORAGE)).toBe(0);
+  });
+
+  test('categories are part of the backup, and older backups without them get the default categories', async ({ page }) => {
+    await openCategories(page);
+    await renameCategory(page, 'engineering', 'Handwerk');
+    await addCategory(page, 'Logistik');
+    await page.click('[data-cg="close"]');
+    const backup = await exportBackup(page);
+    expect(backup.categories.map(c => c.name || c.id)).toEqual(['Handwerk', 'training', 'consulting', 'Logistik', 'other']);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await importBackup(page, backup);
+    await go(page, 'opportunities');
+    expect(await categoryOptions(page)).toEqual(['Alle', 'Handwerk', 'Lernen & Befähigung', 'Beratung & Transformation', 'Logistik', 'Sonstiges']);
+    const { categories, ...older } = backup;
+    await importBackup(page, older);
+    await go(page, 'opportunities');
+    expect(await categoryOptions(page)).toEqual(['Alle', 'Ingenieurwesen & Analytik', 'Lernen & Befähigung', 'Beratung & Transformation', 'Sonstiges']);
+  });
+
+  test('no WCAG 2 A/AA violations in the category dialog', async ({ page }) => {
+    await openCategories(page);
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+  });
+});
