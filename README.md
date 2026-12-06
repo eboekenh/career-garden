@@ -107,8 +107,8 @@ Career Garden is a non-commercial demo. Feedback and questions are welcome on
 [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
 
 Recent change from user feedback: a user from another career field asked for categories that fit
-their profession. Categories can now be renamed, added and deleted under **Opportunities →
-Manage categories**.
+their profession. While filling in an opportunity, users can now pick **＋ Add new category…** at the
+end of the category list, or use **✎ Edit categories** below the field to rename or delete categories.
 
 ## Make it your own
 
