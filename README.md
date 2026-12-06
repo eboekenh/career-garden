@@ -29,7 +29,7 @@ Career Garden brings these pieces together. It treats job search as a process of
 
 | Area | What you can do |
 | --- | --- |
-| **Opportunities** | Add, edit and delete roles. Search, filter by category and status, sort by fit score. |
+| **Opportunities** | Add, edit and delete roles. Search, filter by category and status, sort by fit score. Rename, add or delete categories so they fit your own field. |
 | **Priorities** | Build a shortlist and reorder it by importance. |
 | **Mentoring** | Keep one entry per conversation, by date: topics to discuss, key insights and next actions. A filled-in example comes first, new conversations are added below with empty cards. Notes save while you type. |
 | **Events** | Add, edit and delete career events and learning activities, sorted by date. Archive past ones and restore them when needed. |
@@ -106,6 +106,10 @@ their own device. Anyone can try the app right away, without signing up.
 Career Garden is a non-commercial demo. Feedback and questions are welcome on
 [LinkedIn](https://www.linkedin.com/in/ecemboekenheide/).
 
+Recent change from user feedback: a user from another career field asked for categories that fit
+their profession. Categories can now be renamed, added and deleted under **Opportunities →
+Manage categories**.
+
 ## Make it your own
 
 Career Garden is meant to be adapted. Everything lives in `index.html`, so you can change it with any text editor or with an AI assistant.
@@ -161,7 +165,7 @@ Open `index.html` in any modern browser. That's it.
 ## Tests
 
 The tests open the app in a real browser and use it like a visitor: they add, edit and delete
-opportunities and events, archive events, add dated mentoring conversations, switch languages, reorder priorities, export and import backups and
+opportunities and events, manage custom categories, archive events, add dated mentoring conversations, switch languages, reorder priorities, export and import backups and
 check the layout on mobile, tablet and desktop. Each test starts with a fresh browser profile,
 so it always begins with the synthetic demo data.
 
