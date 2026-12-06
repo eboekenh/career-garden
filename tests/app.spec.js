@@ -856,7 +856,7 @@ test.describe('audit fixes', () => {
 });
 
 // Requested by a user from another career field: categories must fit any profession.
-const categoryOptions = page => page.locator('#category option').allTextContents();
+const categoryOptions = page => page.locator('#category option:not([disabled]):not([value="__manage__"])').allTextContents();
 async function openCategories(page) {
   await go(page, 'opportunities');
   await page.click('#addJob');
@@ -1011,6 +1011,21 @@ test.describe('custom categories (user feedback)', () => {
     await page.locator('#jobCategory').selectOption('__new__');
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
+  });
+
+  test('the category filter has a pencil and an "edit" entry that open the category dialog', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#editCatsFilter');
+    await expect(page.locator('.cat-list')).toBeVisible();
+    await page.click('[data-cg="close"]');
+    const filter = page.locator('#category');
+    await expect(filter.locator('option[value="__manage__"]')).toHaveText('✎ Bereiche bearbeiten…');
+    await filter.selectOption('training');
+    await filter.selectOption('__manage__');
+    await expect(page.locator('.cat-list')).toBeVisible();
+    await page.click('[data-cg="close"]');
+    await expect(filter).toHaveValue('training');
+    await expect(page.locator('.job-grid .job')).toHaveCount(1);
   });
 
   test('no WCAG 2 A/AA violations in the category dialog', async ({ page }) => {
