@@ -859,7 +859,8 @@ test.describe('audit fixes', () => {
 const categoryOptions = page => page.locator('#category option').allTextContents();
 async function openCategories(page) {
   await go(page, 'opportunities');
-  await page.click('#manageCats');
+  await page.click('#addJob');
+  await page.click('#editCats');
   await expect(page.locator('.cat-list')).toBeVisible();
 }
 async function renameCategory(page, id, name) {
@@ -952,6 +953,64 @@ test.describe('custom categories (user feedback)', () => {
     await importBackup(page, older);
     await go(page, 'opportunities');
     expect(await categoryOptions(page)).toEqual(['Alle', 'Ingenieurwesen & Analytik', 'Lernen & Befähigung', 'Beratung & Transformation', 'Sonstiges']);
+  });
+
+  test('while choosing a category, a new one can be added right in the form without losing input', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    await page.fill('#jobForm [name="company"]', 'Klinikum Süd');
+    await page.fill('#jobForm [name="title"]', 'Pflegefachkraft');
+    const select = page.locator('#jobCategory');
+    await expect(select.locator('option[value="__new__"]')).toHaveText('＋ Neuen Bereich hinzufügen…');
+    await expect(page.locator('#editCats')).toHaveText('✎ Bereiche bearbeiten');
+    await expect(page.locator('#manageCats')).toHaveCount(0);
+    await select.selectOption('__new__');
+    await expect(page.locator('#inlineCatName')).toBeFocused();
+    await page.fill('#inlineCatName', 'Pflege');
+    await page.press('#inlineCatName', 'Enter');
+    await expect(toast(page)).toHaveText('Bereich hinzugefügt.');
+    await expect(page.locator('#inlineCatName')).toHaveCount(0);
+    await expect(select.locator('option:checked')).toHaveText('Pflege');
+    await expect(page.locator('#jobForm [name="company"]')).toHaveValue('Klinikum Süd');
+    await expect(page.locator('#jobForm [name="title"]')).toHaveValue('Pflegefachkraft');
+    await page.click('#jobForm button[type=submit]');
+    await expect(jobCard(page, 'Klinikum Süd').locator('.pill').first()).toHaveText('Pflege');
+    expect(await categoryOptions(page)).toContain('Pflege');
+  });
+
+  test('adding inline can be cancelled and duplicates are rejected', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    const select = page.locator('#jobCategory');
+    const before = await select.inputValue();
+    await select.selectOption('__new__');
+    await page.fill('#inlineCatName', 'Sonstiges');
+    await page.click('#inlineCatAdd');
+    await expect(toast(page)).toHaveText('Einen Bereich mit diesem Namen gibt es schon.');
+    await page.click('#inlineCatCancel');
+    await expect(page.locator('#inlineCatName')).toHaveCount(0);
+    await expect(select).toHaveValue(before);
+  });
+
+  test('"Edit categories" below the field opens the category dialog and keeps the form input', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    await page.fill('#jobForm [name="company"]', 'Werkstatt Ost');
+    await page.locator('#jobCategory').selectOption('training');
+    await page.click('#editCats');
+    await expect(page.locator('.cat-list')).toBeVisible();
+    await renameCategory(page, 'training', 'Handwerk');
+    await page.click('[data-cg="close"]');
+    await expect(page.locator('#jobCategory option:checked')).toHaveText('Handwerk');
+    await expect(page.locator('#jobForm [name="company"]')).toHaveValue('Werkstatt Ost');
+  });
+
+  test('no WCAG 2 A/AA violations while adding a category in the form', async ({ page }) => {
+    await go(page, 'opportunities');
+    await page.click('#addJob');
+    await page.locator('#jobCategory').selectOption('__new__');
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(', ')}`)).toEqual([]);
   });
 
   test('no WCAG 2 A/AA violations in the category dialog', async ({ page }) => {
