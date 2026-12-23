@@ -12,6 +12,20 @@ In scope: opportunity CRUD, search/filter/sort, user-defined categories, ordered
 
 Out of scope: accounts, server-side storage, automatic cross-device/site sync, automated job scraping/application submission, AI scoring, multi-user access, calendar integrations and analytics. These are not promises.
 
+## User stories
+
+Each story says who needs something and why. The linked acceptance criterion says when it is done. These stories were written after the first release, based on the scope above and the acceptance criteria below.
+
+| ID | User story | Acceptance criterion |
+| --- | --- | --- |
+| US-01 | As a career explorer, I want to save, edit and search opportunities with a fit score, so that I can compare them in one place. | AC-01 |
+| US-02 | As a career explorer, I want to shortlist and reorder opportunities, so that I know which one to focus on first. | AC-02 |
+| US-03 | As a mentee, I want separate notes for each mentoring conversation, so that I can revisit what we discussed each time. | AC-03 |
+| US-04 | As a career explorer, I want to add, archive and restore events, so that my list shows only what is current. | AC-04 |
+| US-05 | As a career explorer, I want to see how many opportunities are active, so that I can judge my current workload. | AC-05 |
+| US-06 | As a career explorer, I want to export and import a backup with a clear warning, so that I can move my data without losing it by accident. | AC-06 |
+| US-07 | As a professional from another field, I want to define my own categories, so that the app fits my career area. Source: user feedback. | AC-07 |
+
 ## Acceptance criteria and traceability
 
 These are product requirements for the current demo. Existing test names identify coverage, not a new successful test run.

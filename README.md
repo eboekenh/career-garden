@@ -41,7 +41,7 @@ Career Garden brings these pieces together. It treats job search as a process of
 
 The overview counts **active opportunities** in preparation, applied, interview or offer status. This is a pipeline count, not the number of submitted applications.
 
-- [Product scope, acceptance criteria and backlog](docs/PRODUCT.md)
+- [Product scope, user stories, acceptance criteria and backlog](docs/PRODUCT.md)
 - [Data model, backup and release procedure](docs/DATA_AND_RELEASE.md)
 - [Test plan and evidence checklist](docs/TEST_PLAN.md)
 
